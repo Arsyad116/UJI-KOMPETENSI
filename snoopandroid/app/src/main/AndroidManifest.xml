@@ -1,0 +1,181 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <application
+        android:allowBackup="true"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.Snoopkick"
+        android:usesCleartextTraffic="true"
+        tools:targetApi="31">
+        
+        <!-- Splash Activity -->
+        <activity
+            android:name=".SplashActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Snoopkick.Splash">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+        
+        <!-- Login Activity -->
+        <activity
+            android:name=".LoginActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Main Activity -->
+        <activity
+            android:name=".MainActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Product Detail Activity -->
+        <activity
+            android:name=".ProductDetailActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Checkout Activity -->
+        <activity
+            android:name=".CheckoutActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Order History Activity -->
+        <activity
+            android:name=".OrderHistoryActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Edit Profile Activity -->
+        <activity
+            android:name=".EditProfileActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Shipping Address Activity -->
+        <activity
+            android:name=".ShippingAddressActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Notification Settings Activity -->
+        <activity
+            android:name=".NotificationSettingsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Help Center Activity -->
+        <activity
+            android:name=".HelpCenterActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Privacy Policy Activity -->
+        <activity
+            android:name=".PrivacyPolicyActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Register Activity -->
+        <activity
+            android:name=".RegisterActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Favorites Activity -->
+        <activity
+            android:name=".FavoritesActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Reviews Activity -->
+        <activity
+            android:name=".ReviewsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Notifications Activity -->
+        <activity
+            android:name=".NotificationsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Payment Method Activity -->
+        <activity
+            android:name=".PaymentMethodActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Track Order Activity -->
+        <activity
+            android:name=".TrackOrderActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- FAQ Activity -->
+        <activity
+            android:name=".FaqActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Contact Us Activity -->
+        <activity
+            android:name=".ContactUsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Shipping Info Activity -->
+        <activity
+            android:name=".ShippingInfoActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Returns Refunds Activity -->
+        <activity
+            android:name=".ReturnsRefundsActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Authentication Activity -->
+        <activity
+            android:name=".AuthenticationActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Live Chat Activity -->
+        <activity
+            android:name=".LiveChatActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+        
+        <!-- Midtrans Payment Activity -->
+        <activity
+            android:name=".MidtransPaymentActivity"
+            android:exported="true"
+            android:theme="@style/Theme.Snoopkick">
+            <!-- Deep link for payment callback -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data
+                    android:host="payment"
+                    android:scheme="snoopkick" />
+            </intent-filter>
+        </activity>
+            
+    </application>
+
+</manifest>

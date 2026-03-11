@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    android:paddingVertical="2dp">
+
+    <TextView
+        android:id="@+id/tvStars"
+        android:layout_width="16dp"
+        android:layout_height="wrap_content"
+        android:fontFamily="sans-serif"
+        android:text="5"
+        android:textColor="@color/text_secondary"
+        android:textSize="11sp" />
+
+    <ImageView
+        android:layout_width="12dp"
+        android:layout_height="12dp"
+        android:layout_marginStart="2dp"
+        android:src="@drawable/ic_star"
+        app:tint="@color/gold_primary"
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:contentDescription="Star" />
+
+    <ProgressBar
+        android:id="@+id/progressBar"
+        style="@style/Widget.AppCompat.ProgressBar.Horizontal"
+        android:layout_width="0dp"
+        android:layout_height="6dp"
+        android:layout_marginStart="8dp"
+        android:layout_weight="1"
+        android:max="100"
+        android:progress="80"
+        android:progressDrawable="@drawable/bg_rating_progress" />
+
+    <TextView
+        android:id="@+id/tvCount"
+        android:layout_width="24dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="8dp"
+        android:fontFamily="sans-serif"
+        android:text="80"
+        android:textAlignment="textEnd"
+        android:textColor="@color/text_hint"
+        android:textSize="10sp" />
+</LinearLayout>

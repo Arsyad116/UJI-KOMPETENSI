@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+    
+    <color name="primary">#000000</color>
+    <color name="primary_dark">#000000</color>
+    <color name="accent">#0F49BD</color>
+    <color name="gold">#D4AF37</color>
+    <color name="gold_primary">#D4AF37</color>
+    <color name="soft_gold">#E5D1B0</color>
+    <color name="gold_light">#F5E0A3</color>
+    <color name="gold_dark">#B8860B</color>
+    
+    <color name="background_dark">#0A0A0C</color>
+    <color name="background_dark_alt">#05070A</color>
+    <color name="navy_dark">#0A0E17</color>
+    <color name="navy_900">#0F141F</color>
+    <color name="navy_800">#161C2B</color>
+    <color name="card_dark">#16161A</color>
+    <color name="card_dark_alt">#141414</color>
+    <color name="input_dark">#161C2A</color>
+    <color name="surface_dark">#141414</color>
+    <color name="border_dark">#232328</color>
+    <color name="border_color">#2A2A2E</color>
+    
+    <color name="white_90">#E6FFFFFF</color>
+    <color name="white_70">#B3FFFFFF</color>
+    <color name="white_60">#99FFFFFF</color>
+    <color name="white_50">#80FFFFFF</color>
+    <color name="white_40">#66FFFFFF</color>
+    <color name="white_30">#4DFFFFFF</color>
+    <color name="white_20">#33FFFFFF</color>
+    <color name="white_10">#1AFFFFFF</color>
+    <color name="white_5">#0DFFFFFF</color>
+    
+    <color name="gray_100">#F6F6F8</color>
+    <color name="gray_200">#E5E7EB</color>
+    <color name="gray_300">#D1D5DB</color>
+    <color name="gray_400">#9CA3AF</color>
+    <color name="gray_500">#6B7280</color>
+    <color name="gray_600">#4B5563</color>
+    <color name="gray_700">#374151</color>
+    <color name="gray_800">#1F2937</color>
+    
+    <color name="emerald_400">#34D399</color>
+    <color name="emerald_500">#10B981</color>
+    <color name="green_400">#4ADE80</color>
+    <color name="green_500">#22C55E</color>
+    
+    <!-- Text Colors -->
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#B0B0B0</color>
+    <color name="text_muted">#6B7280</color>
+    
+    <!-- Status Colors -->
+    <color name="success">#4ADE80</color>
+    <color name="success_bg">#1A4ADE80</color>
+    <color name="info">#60A5FA</color>
+    <color name="info_bg">#1A60A5FA</color>
+    <color name="warning">#FBBF24</color>
+    <color name="warning_bg">#1AFBBF24</color>
+    <color name="error">#F87171</color>
+    <color name="error_bg">#1AF87171</color>
+    
+    <!-- Switch Colors -->
+    <color name="switch_thumb_color">@color/gold</color>
+    <color name="switch_track_color">@color/white_30</color>
+    
+    <!-- Additional Colors -->
+    <color name="background">#0A0A0C</color>
+    <color name="surface">#141414</color>
+    <color name="surface_variant">#1A1A1E</color>
+    <color name="secondary">#2A2A2E</color>
+    <color name="divider">#2A2A2E</color>
+    <color name="text_hint">#6B7280</color>
+    <color name="text_disabled">#4B5563</color>
+    
+    <color name="transparent">#00000000</color>
+    <color name="status_bar_color">#0A0A0C</color>
+    <color name="navigation_bar_color">#0A0A0C</color>
+</resources>
