@@ -8,8 +8,7 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.snoopkick.R
 import com.example.snoopkick.databinding.ItemFavoriteBinding
 import com.example.snoopkick.models.Product
-import java.text.NumberFormat
-import java.util.Locale
+import com.example.snoopkick.utils.FormatUtils
 
 class FavoriteAdapter(
     private var favorites: List<Product>,
@@ -17,7 +16,6 @@ class FavoriteAdapter(
     private val onRemoveClick: (Product) -> Unit
 ) : RecyclerView.Adapter<FavoriteAdapter.FavoriteViewHolder>() {
 
-    private val formatter = NumberFormat.getCurrencyInstance(Locale.US)
 
     inner class FavoriteViewHolder(private val binding: ItemFavoriteBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -33,7 +31,7 @@ class FavoriteAdapter(
             // Set product info
             binding.tvBrand.text = product.brand.uppercase()
             binding.tvProductName.text = product.name
-            binding.tvPrice.text = formatter.format(product.price)
+            binding.tvPrice.text = FormatUtils.formatPrice(product.price)
             binding.tvSize.text = product.size
 
             // Click listeners

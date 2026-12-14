@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_card_item"
+    android:background="@drawable/bg_cart_back"
     android:orientation="vertical"
     android:padding="16dp">
 
@@ -14,16 +14,26 @@
         android:letterSpacing="0.15"
         android:text="Condition"
         android:textAllCaps="true"
-        android:textColor="@color/white_40"
+        android:textColor="@color/cart_text_muted"
         android:textSize="10sp" />
 
     <TextView
         android:id="@+id/tvInfoValue"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
+        android:layout_marginTop="6dp"
         android:fontFamily="sans-serif-medium"
-        android:text="9/10 Excellent"
-        android:textColor="@color/white"
-        android:textSize="16sp" />
+        android:text="9/10"
+        android:textColor="#FFFFFF"
+        android:textSize="23sp" />
+
+    <TextView
+        android:id="@+id/tvInfoRating"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:fontFamily="sans-serif-bold"
+        android:text="Excellent"
+        android:textColor="@color/cart_yellow"
+        android:textSize="13sp" />
 </LinearLayout>

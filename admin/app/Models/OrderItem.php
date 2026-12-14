@@ -15,6 +15,7 @@ class OrderItem extends Model
         'product_image',
         'price',
         'quantity',
+        'unit',
     ];
 
     protected $casts = [

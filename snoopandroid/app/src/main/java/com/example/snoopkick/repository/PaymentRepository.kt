@@ -4,6 +4,7 @@ import com.example.snoopkick.api.ApiConfig
 import com.example.snoopkick.models.PaymentStatusData
 import com.example.snoopkick.models.SnapTokenData
 import com.example.snoopkick.models.SnapTokenRequest
+import org.json.JSONObject
 
 class PaymentRepository {
     
@@ -38,7 +39,9 @@ class PaymentRepository {
                     Result.Success(it)
                 } ?: Result.Error("Empty response data")
             } else {
-                val errorMessage = response.body()?.message ?: "Failed to get snap token"
+                val errorMessage = extractErrorMessage(response.errorBody()?.string())
+                    ?: response.body()?.message
+                    ?: "Failed to get snap token (HTTP ${response.code()})"
                 Result.Error(errorMessage)
             }
         } catch (e: Exception) {
@@ -58,11 +61,25 @@ class PaymentRepository {
                     Result.Success(it)
                 } ?: Result.Error("Empty response data")
             } else {
-                val errorMessage = response.body()?.message ?: "Failed to check payment status"
+                val errorMessage = extractErrorMessage(response.errorBody()?.string())
+                    ?: response.body()?.message
+                    ?: "Failed to check payment status (HTTP ${response.code()})"
                 Result.Error(errorMessage)
             }
         } catch (e: Exception) {
             Result.Error(e.message ?: "Unknown error")
+        }
+    }
+
+    private fun extractErrorMessage(errorBody: String?): String? {
+        if (errorBody.isNullOrBlank()) return null
+
+        return try {
+            val json = JSONObject(errorBody)
+            json.optString("message").takeIf { it.isNotBlank() }
+                ?: json.optString("error").takeIf { it.isNotBlank() }
+        } catch (_: Exception) {
+            null
         }
     }
 }

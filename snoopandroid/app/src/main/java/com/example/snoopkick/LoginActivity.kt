@@ -18,7 +18,7 @@ import com.example.snoopkick.viewmodel.AuthViewModel
 import kotlinx.coroutines.launch
 
 class LoginActivity : AppCompatActivity() {
-    
+
     companion object {
         private const val TAG = "LoginActivity"
     }
@@ -27,6 +27,8 @@ class LoginActivity : AppCompatActivity() {
     private lateinit var sessionManager: SessionManager
     private lateinit var googleSignInHelper: GoogleSignInHelper
     private val authViewModel: AuthViewModel by viewModels()
+    private var isAuthLoading = false
+    private var wasCooldownActive = false
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,10 +50,26 @@ class LoginActivity : AppCompatActivity() {
             window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                     or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN)
             window.statusBarColor = android.graphics.Color.TRANSPARENT
-            
+
             setupAnimations()
             setupClickListeners()
             observeViewModel()
+
+            binding.btnOtpLogin.setOnClickListener {
+                val to = binding.etEmail.text.toString().trim()
+                if (!android.util.Patterns.EMAIL_ADDRESS.matcher(to).matches()) {
+                    binding.etEmail.error = "Enter a valid email address"
+                    return@setOnClickListener
+                }
+
+                if (!NetworkUtils.isNetworkAvailable(this)) {
+                    Toast.makeText(this, "No internet connection", Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
+
+                // Trigger OTP send via ViewModel
+                authViewModel.sendOtp(to, "login")
+            }
         } catch (e: Exception) {
             Log.e(TAG, "onCreate error: ${e.message}", e)
         }
@@ -67,6 +85,7 @@ class LoginActivity : AppCompatActivity() {
                     }
                     is Result.Success -> {
                         showLoading(false)
+                        binding.tvLoginNotice.visibility = View.GONE
                         val loginData = result.data.data
                         if (loginData != null) {
                             // Save session
@@ -84,7 +103,20 @@ class LoginActivity : AppCompatActivity() {
                     is Result.Error -> {
                         showLoading(false)
                         Log.e(TAG, "Login error: ${result.message}")
-                        Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                        val protectionState = authViewModel.loginProtectionState.value
+                        val message = when {
+                            result.code == 404 ->
+                                "Akun belum terdaftar. Silakan buat akun terlebih dahulu."
+                            result.code == 401 -> result.message
+                            else -> result.message
+                        }
+                        val cooldownActive = (protectionState?.remainingSeconds ?: 0L) > 0L
+                        val notice = if (result.code == 401 && cooldownActive) {
+                            "$message Coba lagi dalam ${formatCountdown(protectionState?.remainingSeconds ?: 0L)}."
+                        } else {
+                            message
+                        }
+                        showLoginNotice(notice, cooldownActive)
                     }
                 }
             } catch (e: Exception) {
@@ -93,12 +125,104 @@ class LoginActivity : AppCompatActivity() {
                 Toast.makeText(this, "An error occurred", Toast.LENGTH_SHORT).show()
             }
         }
+
+        authViewModel.loginProtectionState.observe(this) { state ->
+            val cooldownActive = state.remainingSeconds > 0L
+            refreshSignInButton()
+
+            if (cooldownActive) {
+                showLoginNotice(
+                    "Password salah (Peringatan ${state.failedAttempts} dari 5). " +
+                        "Coba lagi dalam ${formatCountdown(state.remainingSeconds)}.",
+                    isCooldown = true
+                )
+            } else if (wasCooldownActive) {
+                showLoginNotice("Masa jeda selesai. Anda dapat mencoba login kembali.", isCooldown = false)
+            }
+
+            wasCooldownActive = cooldownActive
+        }
+
+        authViewModel.sendOtpResult.observe(this) { result ->
+            when (result) {
+                is Result.Loading -> {
+                binding.btnOtpLogin.isEnabled = false
+                binding.btnOtpLogin.text = "Sending OTP..."
+                Toast.makeText(this, "Sending OTP...", Toast.LENGTH_SHORT).show()
+            }
+            is Result.Success -> {
+                binding.btnOtpLogin.isEnabled = true
+                binding.btnOtpLogin.text = "Login with OTP"
+                Toast.makeText(this, "OTP sent", Toast.LENGTH_SHORT).show()
+                    val to = binding.etEmail.text.toString().trim()
+                    val intent = android.content.Intent(this, OtpActivity::class.java)
+                    intent.putExtra("flow", "login")
+                    intent.putExtra("to", to)
+                    startActivity(intent)
+                }
+                is Result.Error -> {
+                    binding.btnOtpLogin.isEnabled = true
+                    binding.btnOtpLogin.text = "Login with OTP"
+                    Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
+
+        authViewModel.verifyOtpResult.observe(this) { result ->
+            when (result) {
+                is Result.Loading -> {
+                    Toast.makeText(this, "Verifying OTP...", Toast.LENGTH_SHORT).show()
+                }
+                is Result.Success -> {
+                    val loginData = result.data.data
+                    if (loginData != null) {
+                        sessionManager.login(
+                            token = loginData.token,
+                            user = loginData.user,
+                            rememberMe = false
+                        )
+                        Toast.makeText(this, "OTP verified. You are logged in.", Toast.LENGTH_SHORT).show()
+                        navigateToMain()
+                    } else {
+                        Toast.makeText(this, "Login data is missing", Toast.LENGTH_SHORT).show()
+                    }
+                }
+                is Result.Error -> {
+                    Toast.makeText(this, result.message, Toast.LENGTH_SHORT).show()
+                }
+            }
+        }
     }
     
     private fun showLoading(isLoading: Boolean) {
-        binding.btnSignIn.isEnabled = !isLoading
-        binding.btnSignIn.text = if (isLoading) "Signing in..." else "Sign In"
+        isAuthLoading = isLoading
+        refreshSignInButton()
         binding.btnGoogle.isEnabled = !isLoading
+        binding.btnOtpLogin.isEnabled = !isLoading
+    }
+
+    private fun refreshSignInButton() {
+        val remainingSeconds = authViewModel.loginProtectionState.value?.remainingSeconds ?: 0L
+        binding.btnSignIn.isEnabled = !isAuthLoading && remainingSeconds == 0L
+        binding.btnSignIn.text = when {
+            remainingSeconds > 0L -> "Try again in ${formatCountdown(remainingSeconds)}"
+            isAuthLoading -> "Signing in..."
+            else -> "Sign In"
+        }
+    }
+
+    private fun showLoginNotice(message: String, isCooldown: Boolean) {
+        binding.tvLoginNotice.text = message
+        binding.tvLoginNotice.setTextColor(
+            getColor(if (isCooldown) R.color.gold_primary else R.color.error)
+        )
+        binding.tvLoginNotice.visibility = View.VISIBLE
+    }
+
+    private fun formatCountdown(totalSeconds: Long): String {
+        val minutes = totalSeconds / 60
+        val seconds = totalSeconds % 60
+        return "%02d:%02d".format(minutes, seconds)
     }
     
     private fun setupAnimations() {
@@ -107,6 +231,7 @@ class LoginActivity : AppCompatActivity() {
         
         // Animate title
         binding.tvWelcome.startAnimation(fadeIn)
+        binding.tvWelcomeAccent.startAnimation(fadeIn)
         binding.tvSubtitle.startAnimation(fadeIn)
         
         // Animate form with slide up effect
@@ -158,11 +283,16 @@ class LoginActivity : AppCompatActivity() {
     
     private fun performLogin() {
         val email = binding.etEmail.text.toString().trim()
-        val password = binding.etPassword.text.toString().trim()
+        val password = binding.etPassword.text.toString()
         
         // Simple validation
         if (email.isEmpty()) {
             binding.etEmail.error = "Email is required"
+            showLoginNotice("Masukkan email akun Anda.", isCooldown = false)
+            return
+        } else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            binding.etEmail.error = "Enter a valid email address"
+            showLoginNotice("Masukkan alamat email yang valid.", isCooldown = false)
             return
         } else {
             binding.etEmail.error = null
@@ -170,32 +300,32 @@ class LoginActivity : AppCompatActivity() {
         
         if (password.isEmpty()) {
             binding.etPassword.error = "Password is required"
+            showLoginNotice("Masukkan password Anda.", isCooldown = false)
             return
         } else {
             binding.etPassword.error = null
         }
+
+        if ((authViewModel.loginProtectionState.value?.remainingSeconds ?: 0L) > 0L) {
+            Toast.makeText(
+                this,
+                "Terlalu banyak percobaan. Tunggu hingga cooldown selesai.",
+                Toast.LENGTH_SHORT
+            ).show()
+            return
+        }
+
+        if (isAuthLoading) return
         
         // Check network
         if (!NetworkUtils.isNetworkAvailable(this)) {
             Toast.makeText(this, "No internet connection", Toast.LENGTH_SHORT).show()
-            // Fallback to demo mode
-            performDemoLogin()
             return
         }
         
-        // Use ViewModel for API login
+        // The ViewModel obtains and submits a single-use CAPTCHA token before login.
+        showLoading(true)
         authViewModel.login(email, password)
-    }
-    
-    private fun performDemoLogin() {
-        // Demo mode - skip API and go to main
-        Toast.makeText(this, "Demo mode - offline", Toast.LENGTH_SHORT).show()
-        binding.btnSignIn.isEnabled = false
-        binding.btnSignIn.text = "Signing in..."
-        
-        binding.root.postDelayed({
-            navigateToMain()
-        }, 1000)
     }
     
     private fun performGoogleSignIn() {

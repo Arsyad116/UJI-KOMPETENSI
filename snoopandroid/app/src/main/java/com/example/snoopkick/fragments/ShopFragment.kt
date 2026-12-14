@@ -18,9 +18,10 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.snoopkick.ProductDetailActivity
 import com.example.snoopkick.R
 import com.example.snoopkick.adapters.CategoryAdapter
+import com.example.snoopkick.adapters.CategoryFilter
 import com.example.snoopkick.adapters.ProductGridAdapter
+import com.example.snoopkick.api.response.CategoryData
 import com.example.snoopkick.api.response.ProductData
-import com.example.snoopkick.data.SampleData
 import com.example.snoopkick.data.SearchHistoryManager
 import com.example.snoopkick.databinding.FragmentShopBinding
 import com.example.snoopkick.models.Product
@@ -41,10 +42,8 @@ class ShopFragment : Fragment() {
     private lateinit var categoryAdapter: CategoryAdapter
     private lateinit var productAdapter: ProductGridAdapter
     
-    private var selectedCategory = "All"
-    private var allProducts = SampleData.products.toMutableList() // Initialize with sample data
-    private var isLoadingFromApi = false
-    
+    private var selectedCategoryId: Int? = null
+    private var allProducts = mutableListOf<Product>()
     // Filter options
     private var filterMinPrice: Double? = null
     private var filterMaxPrice: Double? = null
@@ -72,8 +71,10 @@ class ShopFragment : Fragment() {
         setupFilter()
         setupAnimations()
         observeViewModel()
-        
-        // Load categories and products from API
+    }
+
+    override fun onResume() {
+        super.onResume()
         loadCategoriesFromApi()
         loadProductsFromApi()
     }
@@ -82,23 +83,18 @@ class ShopFragment : Fragment() {
         productViewModel.products.observe(viewLifecycleOwner) { result ->
             when (result) {
                 is Result.Loading -> {
-                    isLoadingFromApi = true
-                    // Show loading state if needed
+                    Unit
                 }
                 is Result.Success -> {
-                    isLoadingFromApi = false
                     val productDataList = result.data.data ?: emptyList()
                     allProducts = productDataList.map { it.toProduct() }.toMutableList()
                     Log.d(TAG, "Loaded ${allProducts.size} products from API")
                     filterProducts()
                 }
                 is Result.Error -> {
-                    isLoadingFromApi = false
                     Log.e(TAG, "Error loading products: ${result.message}")
-                    // Fallback to sample data
-                    allProducts = SampleData.products.toMutableList()
+                    allProducts = mutableListOf()
                     filterProducts()
-                    Toast.makeText(context, "Using offline data", Toast.LENGTH_SHORT).show()
                 }
             }
         }
@@ -110,13 +106,13 @@ class ShopFragment : Fragment() {
                     Log.d(TAG, "Loading categories...")
                 }
                 is Result.Success -> {
-                    val categoryList = result.data.data?.map { it.name } ?: listOf("All")
-                    Log.d(TAG, "Loaded ${categoryList.size} categories from API")
-                    updateCategories(categoryList)
+                    val categories = result.data.data.orEmpty()
+                    Log.d(TAG, "Loaded ${categories.size} categories from API")
+                    updateCategories(categories)
                 }
                 is Result.Error -> {
                     Log.e(TAG, "Error loading categories: ${result.message}")
-                    // Keep sample data categories as fallback
+                    updateCategories(emptyList())
                 }
             }
         }
@@ -143,40 +139,39 @@ class ShopFragment : Fragment() {
             description = this.description,
             isVerified = this.isVerified,
             year = this.year ?: "2024",
-            hasOriginalBox = this.hasOriginalBox
+            hasOriginalBox = this.hasOriginalBox,
+            supportsWholesale = this.supportsWholesale,
+            bulkDiscountPercent = this.bulkDiscountPercent,
+            categoryId = this.categoryId,
+            categoryName = this.categoryName,
         )
     }
     
     private fun setupCategories() {
-        // Initialize with sample data, will be updated when API responds
-        categoryAdapter = CategoryAdapter(SampleData.categories, selectedCategory) { category ->
-            selectedCategory = category
-            filterProducts()
-            categoryAdapter.updateSelected(category)
-        }
-        
         binding.rvCategories.apply {
             layoutManager = LinearLayoutManager(
                 requireContext(),
                 LinearLayoutManager.HORIZONTAL,
                 false
             )
-            adapter = categoryAdapter
         }
+        updateCategories(emptyList())
     }
     
-    private fun updateCategories(newCategories: List<String>) {
-        // Ensure "All" is always first
-        val categoriesWithAll = if (newCategories.contains("All")) {
-            newCategories
-        } else {
-            listOf("All") + newCategories
+    private fun updateCategories(newCategories: List<CategoryData>) {
+        if (selectedCategoryId != null && newCategories.none { it.id == selectedCategoryId }) {
+            selectedCategoryId = null
         }
-        
-        categoryAdapter = CategoryAdapter(categoriesWithAll, selectedCategory) { category ->
-            selectedCategory = category
+
+        val categoryFilters = listOf(CategoryFilter(null, "All")) +
+            newCategories
+                .filterNot { it.name.equals("All", ignoreCase = true) }
+                .map { CategoryFilter(it.id, it.name) }
+
+        categoryAdapter = CategoryAdapter(categoryFilters, selectedCategoryId) { category ->
+            selectedCategoryId = category.id
             filterProducts()
-            categoryAdapter.updateSelected(category)
+            categoryAdapter.updateSelected(category.id)
         }
         binding.rvCategories.adapter = categoryAdapter
     }
@@ -243,17 +238,8 @@ class ShopFragment : Fragment() {
         var filteredProducts: List<Product> = allProducts.toList()
         
         // Filter by category
-        if (selectedCategory != "All") {
-            filteredProducts = filteredProducts.filter { product ->
-                when (selectedCategory) {
-                    "Jordan" -> product.brand == "Jordan Brand"
-                    "Nike" -> product.brand == "Nike"
-                    "Adidas" -> product.brand == "Adidas"
-                    "New Balance" -> product.brand == "New Balance"
-                    "Luxury" -> product.brand == "Balenciaga" || product.price > 500
-                    else -> true
-                }
-            }
+        selectedCategoryId?.let { categoryId ->
+            filteredProducts = filteredProducts.filter { it.categoryId == categoryId }
         }
         
         // Filter by search query

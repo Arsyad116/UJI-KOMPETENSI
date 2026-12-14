@@ -79,9 +79,14 @@ class GoogleSignInHelper(private val context: Context) {
                     try {
                         val googleIdTokenCredential = GoogleIdTokenCredential.createFrom(credential.data)
                         
+                        val email = googleIdTokenCredential.id
+                            .takeIf { it.contains("@") }
+                            ?: googleIdTokenCredential.displayName
+                            ?: "google_user@example.com"
+                        
                         val signInResult = GoogleSignInResult(
                             idToken = googleIdTokenCredential.idToken,
-                            email = googleIdTokenCredential.id,
+                            email = email,
                             displayName = googleIdTokenCredential.displayName,
                             profilePictureUrl = googleIdTokenCredential.profilePictureUri?.toString()
                         )

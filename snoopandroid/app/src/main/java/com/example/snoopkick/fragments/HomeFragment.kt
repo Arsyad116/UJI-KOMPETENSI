@@ -53,8 +53,6 @@ class HomeFragment : Fragment() {
         setupTrendingProducts()
         setupAnimations()
         observeViewModel()
-        
-        // Load from API
         productViewModel.loadFeaturedProducts()
         productViewModel.loadTrendingProducts()
     }
@@ -62,9 +60,7 @@ class HomeFragment : Fragment() {
     private fun observeViewModel() {
         productViewModel.featuredProducts.observe(viewLifecycleOwner) { result ->
             when (result) {
-                is Result.Loading -> {
-                    // Show loading
-                }
+                is Result.Loading -> Unit
                 is Result.Success -> {
                     val products = result.data.data?.map { it.toProduct() } ?: emptyList()
                     Log.d(TAG, "Loaded ${products.size} featured products from API")
@@ -75,16 +71,14 @@ class HomeFragment : Fragment() {
                 }
                 is Result.Error -> {
                     Log.e(TAG, "Error loading featured: ${result.message}")
-                    // Already using sample data as fallback
+                    // Already using sample data as fallback.
                 }
             }
         }
         
         productViewModel.trendingProducts.observe(viewLifecycleOwner) { result ->
             when (result) {
-                is Result.Loading -> {
-                    // Show loading
-                }
+                is Result.Loading -> Unit
                 is Result.Success -> {
                     val products = result.data.data?.map { it.toProduct() } ?: emptyList()
                     Log.d(TAG, "Loaded ${products.size} trending products from API")
@@ -95,7 +89,7 @@ class HomeFragment : Fragment() {
                 }
                 is Result.Error -> {
                     Log.e(TAG, "Error loading trending: ${result.message}")
-                    // Already using sample data as fallback
+                    // Already using sample data as fallback.
                 }
             }
         }
@@ -114,12 +108,15 @@ class HomeFragment : Fragment() {
             description = this.description,
             isVerified = this.isVerified,
             year = this.year ?: "2024",
-            hasOriginalBox = this.hasOriginalBox
+            hasOriginalBox = this.hasOriginalBox,
+            supportsWholesale = this.supportsWholesale,
+            bulkDiscountPercent = this.bulkDiscountPercent,
+            categoryId = this.categoryId,
+            categoryName = this.categoryName,
         )
     }
     
     private fun setupFeaturedProducts() {
-        // Initialize with sample data, will be updated when API responds
         featuredAdapter = FeaturedProductAdapter(SampleData.featuredProducts) { product ->
             navigateToProductDetail(product.id)
         }
@@ -135,7 +132,6 @@ class HomeFragment : Fragment() {
     }
     
     private fun setupTrendingProducts() {
-        // Initialize with sample data, will be updated when API responds
         trendingAdapter = ProductGridAdapter(SampleData.trendingProducts) { product ->
             navigateToProductDetail(product.id)
         }

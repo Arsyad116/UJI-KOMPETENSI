@@ -55,7 +55,7 @@
                             <small class="text-muted">{{ $order->user->email ?? 'Guest' }}</small>
                         </td>
                         <td>{{ $order->items->count() }} items</td>
-                        <td>${{ number_format($order->total, 2) }}</td>
+                        <td>Rp{{ number_format($order->total, 0, ',', '.') }}</td>
                         <td>
                             <span class="badge bg-{{ $order->status_badge }}">
                                 {{ ucfirst($order->status) }}

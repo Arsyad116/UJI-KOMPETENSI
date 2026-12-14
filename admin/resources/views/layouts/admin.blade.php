@@ -30,8 +30,14 @@
             --bg-input: #16162a;
             --border-color: #2d2d4a;
             --text-primary: #ffffff;
-            --text-secondary: #a1a1aa;
-            --text-muted: #71717a;
+            --text-secondary: #e8ecff;
+            --text-muted: #c8d2f4;
+
+            --bs-body-color: var(--text-primary);
+            --bs-body-bg: var(--bg-dark);
+            --bs-secondary-color: var(--text-muted);
+            --bs-heading-color: var(--text-primary);
+            --bs-card-color: var(--text-primary);
             
             --sidebar-width: 280px;
             --gradient-primary: linear-gradient(135deg, #8b5cf6 0%, #06b6d4 100%);
@@ -187,6 +193,7 @@
         
         .card {
             background: var(--bg-card);
+            color: var(--text-primary);
             border: 1px solid var(--border-color);
             border-radius: 16px;
             box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
@@ -279,6 +286,17 @@
             line-height: 1.2;
         }
         
+        .stat-card .revenue-stat-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .stat-card .revenue-value {
+            font-size: clamp(1rem, 1.4vw, 1.375rem);
+            letter-spacing: -0.045em;
+            white-space: nowrap;
+        }
+
         .stat-card .stat-label {
             color: var(--text-secondary);
             font-size: 0.875rem;
@@ -287,6 +305,11 @@
         }
         
         .table {
+            --bs-table-color: var(--text-primary);
+            --bs-table-bg: transparent;
+            --bs-table-border-color: var(--border-color);
+            --bs-table-hover-color: var(--text-primary);
+            --bs-table-hover-bg: var(--bg-card-hover);
             color: var(--text-primary);
             margin-bottom: 0;
         }
@@ -399,6 +422,7 @@
         
         .form-control::placeholder { color: var(--text-muted); }
         .form-label { color: var(--text-secondary); font-weight: 500; margin-bottom: 0.5rem; }
+        .form-check-label { color: var(--text-secondary); }
         
         .product-img {
             width: 50px;

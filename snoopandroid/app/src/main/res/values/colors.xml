@@ -11,6 +11,12 @@
     <color name="soft_gold">#E5D1B0</color>
     <color name="gold_light">#F5E0A3</color>
     <color name="gold_dark">#B8860B</color>
+    <color name="cart_yellow">#FFC400</color>
+    <color name="cart_background">#080808</color>
+    <color name="cart_card">#141414</color>
+    <color name="cart_image_background">#202020</color>
+    <color name="cart_border">#292929</color>
+    <color name="cart_text_muted">#A0A0A0</color>
     
     <color name="background_dark">#0A0A0C</color>
     <color name="background_dark_alt">#05070A</color>
@@ -37,9 +43,9 @@
     <color name="gray_100">#F6F6F8</color>
     <color name="gray_200">#E5E7EB</color>
     <color name="gray_300">#D1D5DB</color>
-    <color name="gray_400">#9CA3AF</color>
-    <color name="gray_500">#6B7280</color>
-    <color name="gray_600">#4B5563</color>
+    <color name="gray_400">#C3CCD8</color>
+    <color name="gray_500">#A9B5C7</color>
+    <color name="gray_600">#8A94A6</color>
     <color name="gray_700">#374151</color>
     <color name="gray_800">#1F2937</color>
     
@@ -50,9 +56,9 @@
     
     <!-- Text Colors -->
     <color name="text_primary">#FFFFFF</color>
-    <color name="text_secondary">#B0B0B0</color>
-    <color name="text_muted">#6B7280</color>
-    
+    <color name="text_secondary">#E8F0FF</color>
+    <color name="text_muted">#D0D9EA</color>
+
     <!-- Status Colors -->
     <color name="success">#4ADE80</color>
     <color name="success_bg">#1A4ADE80</color>
@@ -66,15 +72,15 @@
     <!-- Switch Colors -->
     <color name="switch_thumb_color">@color/gold</color>
     <color name="switch_track_color">@color/white_30</color>
-    
+
     <!-- Additional Colors -->
     <color name="background">#0A0A0C</color>
     <color name="surface">#141414</color>
     <color name="surface_variant">#1A1A1E</color>
     <color name="secondary">#2A2A2E</color>
     <color name="divider">#2A2A2E</color>
-    <color name="text_hint">#6B7280</color>
-    <color name="text_disabled">#4B5563</color>
+    <color name="text_hint">#DDE7F9</color>
+    <color name="text_disabled">#8EA0B6</color>
     
     <color name="transparent">#00000000</color>
     <color name="status_bar_color">#0A0A0C</color>

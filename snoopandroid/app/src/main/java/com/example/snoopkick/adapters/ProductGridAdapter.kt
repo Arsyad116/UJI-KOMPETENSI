@@ -8,15 +8,13 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.snoopkick.R
 import com.example.snoopkick.databinding.ItemProductGridBinding
 import com.example.snoopkick.models.Product
-import java.text.NumberFormat
-import java.util.Locale
+import com.example.snoopkick.utils.FormatUtils
 
 class ProductGridAdapter(
     private var products: List<Product>,
     private val onProductClick: (Product) -> Unit
 ) : RecyclerView.Adapter<ProductGridAdapter.ProductViewHolder>() {
     
-    private val formatter = NumberFormat.getCurrencyInstance(Locale.US)
     
     inner class ProductViewHolder(private val binding: ItemProductGridBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -32,9 +30,8 @@ class ProductGridAdapter(
             // Set product info
             binding.tvBrand.text = product.brand
             binding.tvProductName.text = product.name
-            binding.tvPrice.text = formatter.format(product.price)
+            binding.tvPrice.text = FormatUtils.formatPrice(product.price)
             binding.tvCondition.text = product.condition
-            
             // Click listener
             binding.root.setOnClickListener {
                 // Animate click
@@ -53,6 +50,7 @@ class ProductGridAdapter(
                     .start()
             }
         }
+
     }
     
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ProductViewHolder {

@@ -2,6 +2,9 @@ package com.example.snoopkick
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Log
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
 import android.view.animation.AnimationUtils
 import android.widget.Toast
@@ -15,16 +18,21 @@ import com.example.snoopkick.api.response.ProductData
 import com.example.snoopkick.models.Product
 import com.example.snoopkick.viewmodel.ProductViewModel
 import com.example.snoopkick.repository.Result
+import com.example.snoopkick.utils.PricingCalculator
+import com.example.snoopkick.utils.PurchaseUnit
+import com.example.snoopkick.utils.FormatUtils
 
 class ProductDetailActivity : AppCompatActivity() {
+
+    companion object {
+        private const val TAG = "ProductDetailActivity"
+        const val EXTRA_PRODUCT_ID = "extra_product_id"
+    }
     
     private lateinit var binding: ActivityProductDetailBinding
     private lateinit var viewModel: ProductViewModel
     private var productData: ProductData? = null
-    
-    companion object {
-        const val EXTRA_PRODUCT_ID = "extra_product_id"
-    }
+    private var selectedUnit = PurchaseUnit.PCS
     
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -76,7 +84,12 @@ class ProductDetailActivity : AppCompatActivity() {
                 }
                 is Result.Error -> {
                     binding.progressBar.visibility = View.GONE
-                    Toast.makeText(this, "Failed to load product", Toast.LENGTH_SHORT).show()
+                    Log.e(TAG, "Failed to load product: ${result.message}")
+                    Toast.makeText(
+                        this,
+                        "Could not load product: ${result.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
                     finish()
                 }
             }
@@ -88,13 +101,17 @@ class ProductDetailActivity : AppCompatActivity() {
             // Load product image
             Glide.with(this)
                 .load(p.imageUrl)
-                .placeholder(R.drawable.bg_card_dark)
+                .placeholder(R.drawable.ic_product_placeholder)
                 .into(binding.ivProductImage)
             
             // Set product info
             binding.tvBrand.text = p.brand.uppercase()
             binding.tvProductName.text = p.name
-            binding.tvPrice.text = "$${String.format("%,.2f", p.price)}"
+            binding.tvPrice.text = FormatUtils.formatPrice(p.price)
+            binding.tvWholesaleBadge.text =
+                "Diskon ${PricingCalculator.BULK_DISCOUNT_PERCENT}% untuk pembelian ${PricingCalculator.BULK_MINIMUM_PIECES} pcs atau lebih"
+            binding.tvUnitPrice.text = "Price per pasang: ${FormatUtils.formatPrice(p.price)}"
+            updatePricePreview()
             binding.tvDescription.text = p.description
             
             // Update favorite button state
@@ -129,8 +146,35 @@ class ProductDetailActivity : AppCompatActivity() {
             description = p.description,
             isVerified = p.isVerified,
             year = p.year ?: "",
-            hasOriginalBox = p.hasOriginalBox
+            hasOriginalBox = p.hasOriginalBox,
+            supportsWholesale = p.supportsWholesale,
+            bulkDiscountPercent = p.bulkDiscountPercent,
+            categoryId = p.categoryId,
+            categoryName = p.categoryName,
         )
+    }
+
+    private fun selectedQuantity(): Int {
+        return binding.etQuantity.text.toString().toIntOrNull()?.coerceAtLeast(1) ?: 1
+    }
+
+    private fun updatePricePreview() {
+        productData?.let { product ->
+            val breakdown = PricingCalculator.calculate(
+                pricePerPiece = product.price,
+                quantity = selectedQuantity(),
+                unit = selectedUnit
+            )
+            binding.tvPrice.text = FormatUtils.formatPrice(breakdown.subtotal)
+            binding.tvQuantityUnit.text =
+                if (selectedUnit == PurchaseUnit.PCS) "pcs" else "dozen"
+        }
+    }
+
+    private fun changeQuantityBy(amount: Int) {
+        val quantity = (selectedQuantity() + amount).coerceAtLeast(1)
+        binding.etQuantity.setText(quantity.toString())
+        binding.etQuantity.setSelection(binding.etQuantity.length())
     }
     
     private fun setupClickListeners() {
@@ -151,12 +195,36 @@ class ProductDetailActivity : AppCompatActivity() {
             }
         }
         
+        binding.rgPurchaseUnit.setOnCheckedChangeListener { _, checkedId ->
+            selectedUnit = if (checkedId == binding.rbDozen.id) {
+                PurchaseUnit.DOZEN
+            } else {
+                PurchaseUnit.PCS
+            }
+            updatePricePreview()
+        }
+        binding.etQuantity.setOnFocusChangeListener { _, hasFocus ->
+            if (!hasFocus) updatePricePreview()
+        }
+        binding.etQuantity.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
+                updatePricePreview()
+            }
+
+            override fun afterTextChanged(s: Editable?) = Unit
+        })
+
+        binding.btnQuantityMinus.setOnClickListener { changeQuantityBy(-1) }
+        binding.btnQuantityPlus.setOnClickListener { changeQuantityBy(1) }
+
         binding.btnShare.setOnClickListener {
             productData?.let { p ->
                 val shareIntent = Intent(Intent.ACTION_SEND).apply {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_SUBJECT, p.name)
-                    putExtra(Intent.EXTRA_TEXT, "Check out ${p.name} on SnoopKick for $${String.format("%,.2f", p.price)}")
+                    putExtra(Intent.EXTRA_TEXT, "Check out ${p.name} on SnoopKick for ${FormatUtils.formatPrice(p.price)}")
                 }
                 startActivity(Intent.createChooser(shareIntent, "Share via"))
             }
@@ -176,7 +244,7 @@ class ProductDetailActivity : AppCompatActivity() {
         binding.btnAddToCart.setOnClickListener {
             productData?.let { p ->
                 val product = toProduct(p)
-                CartManager.addToCart(product)
+                CartManager.addToCart(product, selectedQuantity(), selectedUnit)
                 
                 // Button animation
                 binding.btnAddToCart.animate()
@@ -192,14 +260,14 @@ class ProductDetailActivity : AppCompatActivity() {
                     }
                     .start()
                 
-                Toast.makeText(this, "Added to cart!", Toast.LENGTH_SHORT).show()
+                Toast.makeText(this, "Added ${selectedQuantity()} ${selectedUnit.label}", Toast.LENGTH_SHORT).show()
             }
         }
         
         binding.btnPurchase.setOnClickListener {
             productData?.let { p ->
                 val product = toProduct(p)
-                CartManager.addToCart(product)
+                CartManager.addToCart(product, selectedQuantity(), selectedUnit)
                 val intent = Intent(this, CheckoutActivity::class.java)
                 startActivity(intent)
                 overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)

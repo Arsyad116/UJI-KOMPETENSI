@@ -15,8 +15,7 @@ import com.example.snoopkick.R
 import com.example.snoopkick.adapters.CartAdapter
 import com.example.snoopkick.data.CartManager
 import com.example.snoopkick.databinding.FragmentCartBinding
-import java.text.NumberFormat
-import java.util.Locale
+import com.example.snoopkick.utils.FormatUtils
 
 class CartFragment : Fragment() {
     
@@ -47,6 +46,13 @@ class CartFragment : Fragment() {
         super.onResume()
         updateUI()
     }
+
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        if (!hidden && _binding != null && ::cartAdapter.isInitialized) {
+            updateUI()
+        }
+    }
     
     private fun setupCartList() {
         cartAdapter = CartAdapter(
@@ -72,6 +78,15 @@ class CartFragment : Fragment() {
     }
     
     private fun setupClickListeners() {
+        binding.btnBack.setOnClickListener {
+            val mainActivity = activity as? MainActivity
+            if (mainActivity != null) {
+                mainActivity.navigateToHome()
+            } else {
+                requireActivity().onBackPressedDispatcher.onBackPressed()
+            }
+        }
+
         binding.btnApplyPromo.setOnClickListener {
             val promoCode = binding.etPromoCode.text.toString().trim()
             if (promoCode.isNotEmpty()) {
@@ -106,14 +121,15 @@ class CartFragment : Fragment() {
     private fun updateUI() {
         val cartItems = CartManager.getCartItems()
         cartAdapter.updateItems(cartItems)
-        
-        val formatter = NumberFormat.getCurrencyInstance(Locale.US)
+        binding.tvCartCount.text = CartManager.getItemCount().toString()
+        binding.rvCartItems.visibility = if (cartItems.isEmpty()) View.GONE else View.VISIBLE
+        binding.tvEmptyCart.visibility = if (cartItems.isEmpty()) View.VISIBLE else View.GONE
         
         val subtotal = CartManager.getSubtotal()
         val total = CartManager.getTotal()
-        
-        binding.tvSubtotal.text = formatter.format(subtotal)
-        binding.tvTotal.text = formatter.format(total)
+        binding.tvSubtotal.text = FormatUtils.formatRupiah(subtotal)
+        binding.tvShipping.text = FormatUtils.formatRupiah(CartManager.getShippingCost().toDouble())
+        binding.tvTotal.text = FormatUtils.formatRupiah(total)
     }
     
     override fun onDestroyView() {

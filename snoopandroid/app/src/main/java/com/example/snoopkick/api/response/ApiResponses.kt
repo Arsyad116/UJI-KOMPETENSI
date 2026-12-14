@@ -8,7 +8,10 @@ data class BaseResponse(
     val success: Boolean,
     
     @SerializedName("message")
-    val message: String
+    val message: String,
+
+    @SerializedName("data")
+    val data: LoginData? = null
 )
 
 // Login Response
@@ -145,7 +148,16 @@ data class ProductData(
     val stock: Int?,
     
     @SerializedName("created_at")
-    val createdAt: String?
+    val createdAt: String?,
+
+    @SerializedName("category_name")
+    val categoryName: String? = null,
+
+    @SerializedName("supports_wholesale")
+    val supportsWholesale: Boolean = true,
+
+    @SerializedName("bulk_discount_percent")
+    val bulkDiscountPercent: Int = 10
 )
 
 data class PaginationData(
@@ -238,6 +250,18 @@ data class CartItemData(
     
     @SerializedName("quantity")
     val quantity: Int
+    ,
+    @SerializedName("unit")
+    val unit: String = "pcs",
+
+    @SerializedName("total_pieces")
+    val totalPieces: Int = 0,
+
+    @SerializedName("discount_percent")
+    val discountPercent: Int = 0,
+
+    @SerializedName("subtotal")
+    val subtotal: Double = 0.0
 )
 
 // Order Responses
@@ -323,4 +347,12 @@ data class CreateOrderData(
     
     @SerializedName("order_number")
     val orderNumber: String
+)
+
+// OTP response. The code is never returned by the API.
+data class OtpResponse(
+    @SerializedName("success")
+    val success: Boolean,
+    @SerializedName("message")
+    val message: String
 )

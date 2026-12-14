@@ -56,7 +56,7 @@ if (empty($data['shipping_phone'])) {
 
 // Get cart items
 $cartStmt = $pdo->prepare("
-    SELECT c.*, p.name, p.price, p.image_url 
+    SELECT c.*, p.name, p.price, p.image_url, p.bulk_discount_percent
     FROM cart c 
     JOIN products p ON c.product_id = p.id 
     WHERE c.user_id = ?
@@ -75,36 +75,46 @@ $subtotal = 0;
 $itemDetails = [];
 
 foreach ($cartItems as $item) {
-    $itemTotal = $item['price'] * $item['quantity'];
-    $subtotal += $itemTotal;
+    $unit = strtolower($item['unit'] ?? 'pcs');
+    $cartQuantity = max(1, (int)$item['quantity']);
+    $totalPieces = $cartQuantity * ($unit === 'dozen' ? 12 : 1);
+    $discountPercent = $totalPieces >= 12 ? (float)($item['bulk_discount_percent'] ?? 10) : 0;
+    $itemBeforeDiscount = (float)$item['price'] * $totalPieces;
+    $itemTotal = $itemBeforeDiscount - ($itemBeforeDiscount * $discountPercent / 100);
+    $roundedItemTotal = (int) round($itemTotal);
+    $subtotal += $roundedItemTotal;
     
     $itemDetails[] = [
         'id' => (string) $item['product_id'],
-        'price' => (int) $item['price'],
-        'quantity' => (int) $item['quantity'],
+        'price' => $roundedItemTotal,
+        'quantity' => 1,
         'name' => substr($item['name'], 0, 50) // Midtrans max 50 chars
     ];
 }
 
-$shipping = isset($data['shipping_cost']) ? (int) $data['shipping_cost'] : 15000;
-$tax = round($subtotal * 0.11); // PPN 11%
+$shipping = isset($data['shipping_cost']) ? max(0, (int) $data['shipping_cost']) : 0;
+$tax = 0;
 $total = $subtotal + $shipping + $tax;
 
-// Add shipping as item
-$itemDetails[] = [
-    'id' => 'SHIPPING',
-    'price' => $shipping,
-    'quantity' => 1,
-    'name' => 'Shipping Cost'
-];
+if ($shipping > 0) {
+    $itemDetails[] = [
+        'id' => 'shipping',
+        'price' => $shipping,
+        'quantity' => 1,
+        'name' => 'Shipping'
+    ];
+}
 
-// Add tax as item
-$itemDetails[] = [
-    'id' => 'TAX',
-    'price' => $tax,
-    'quantity' => 1,
-    'name' => 'Tax (PPN 11%)'
-];
+$itemDetailsTotal = 0;
+foreach ($itemDetails as $itemDetail) {
+    $itemDetailsTotal += (int) $itemDetail['price'] * (int) $itemDetail['quantity'];
+}
+
+if ($itemDetailsTotal !== $total) {
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Payment amount does not match item details']);
+    exit;
+}
 
 // Generate unique order ID
 $orderId = 'SK-' . date('Ymd') . '-' . strtoupper(substr(uniqid(), -6));
@@ -141,7 +151,7 @@ try {
         INSERT INTO orders (user_id, order_number, subtotal, shipping, tax, total, 
                           shipping_name, shipping_address, shipping_phone, shipping_city, 
                           shipping_postal_code, status, payment_status, snap_token, created_at) 
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'pending', 'pending', ?, NOW())
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'processing', 'pending', ?, NOW())
     ");
     
     $orderStmt->execute([
@@ -163,18 +173,26 @@ try {
     
     // Create order items (using correct column names for this table)
     $orderItemStmt = $pdo->prepare("
-        INSERT INTO order_items (order_id, product_id, product_name, product_image, quantity, price) 
-        VALUES (?, ?, ?, ?, ?, ?)
+        INSERT INTO order_items (order_id, product_id, product_name, product_image, quantity, price, unit)
+        VALUES (?, ?, ?, ?, ?, ?, ?)
     ");
     
     foreach ($cartItems as $item) {
+        $unit = strtolower($item['unit'] ?? 'pcs');
+        $cartQuantity = max(1, (int)$item['quantity']);
+        $totalPieces = $cartQuantity * ($unit === 'dozen' ? 12 : 1);
+        $discountPercent = $totalPieces >= 12 ? (float)($item['bulk_discount_percent'] ?? 10) : 0;
+        $itemBeforeDiscount = (float)$item['price'] * $totalPieces;
+        $itemTotal = $itemBeforeDiscount - ($itemBeforeDiscount * $discountPercent / 100);
+        $itemUnitPrice = $itemTotal / $cartQuantity;
         $orderItemStmt->execute([
             $dbOrderId,
             $item['product_id'],
             $item['name'],
             $item['image_url'] ?? '',
-            $item['quantity'],
-            $item['price']
+            $cartQuantity,
+            round($itemUnitPrice, 2),
+            $unit
         ]);
     }
     

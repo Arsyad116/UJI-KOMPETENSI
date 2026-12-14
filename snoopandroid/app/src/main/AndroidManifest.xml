@@ -6,6 +6,7 @@
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
     <application
+        android:name=".SnoopKickApplication"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
@@ -91,6 +92,25 @@
         <!-- Register Activity -->
         <activity
             android:name=".RegisterActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+
+        <!-- OTP Verification Activity -->
+        <activity
+            android:name=".OtpActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick"
+            android:windowSoftInputMode="adjustResize|stateAlwaysHidden" />
+
+        <!-- Forgot Password Activity -->
+        <activity
+            android:name=".ForgotPasswordActivity"
+            android:exported="false"
+            android:theme="@style/Theme.Snoopkick" />
+
+        <!-- Reset Password Activity -->
+        <activity
+            android:name=".ResetPasswordActivity"
             android:exported="false"
             android:theme="@style/Theme.Snoopkick" />
         

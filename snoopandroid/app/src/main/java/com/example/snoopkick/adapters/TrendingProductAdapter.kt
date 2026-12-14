@@ -8,15 +8,13 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.snoopkick.R
 import com.example.snoopkick.databinding.ItemTrendingProductBinding
 import com.example.snoopkick.models.Product
-import java.text.NumberFormat
-import java.util.Locale
+import com.example.snoopkick.utils.FormatUtils
 
 class TrendingProductAdapter(
     private val products: List<Product>,
     private val onProductClick: (Product) -> Unit
 ) : RecyclerView.Adapter<TrendingProductAdapter.TrendingViewHolder>() {
     
-    private val formatter = NumberFormat.getCurrencyInstance(Locale.US)
     
     inner class TrendingViewHolder(private val binding: ItemTrendingProductBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -31,7 +29,7 @@ class TrendingProductAdapter(
             
             // Set product info
             binding.tvProductName.text = product.name
-            binding.tvPrice.text = formatter.format(product.price)
+            binding.tvPrice.text = FormatUtils.formatPrice(product.price)
             
             // Click listener
             binding.root.setOnClickListener {

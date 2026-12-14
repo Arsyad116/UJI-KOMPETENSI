@@ -11,6 +11,7 @@ import android.view.animation.AlphaAnimation
 import android.view.animation.Animation
 import android.view.animation.AnimationSet
 import android.view.animation.ScaleAnimation
+import android.view.animation.TranslateAnimation
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import com.example.snoopkick.databinding.ActivitySplashBinding
@@ -41,53 +42,42 @@ class SplashActivity : AppCompatActivity() {
     }
     
     private fun startAnimations() {
-        // Logo animation - fade in and scale up
-        val logoFadeIn = AlphaAnimation(0f, 1f).apply {
-            duration = 800
-            startOffset = 200
-        }
-        
-        val logoScale = ScaleAnimation(
+        val logoAnimation = AnimationSet(true).apply {
+            addAnimation(AlphaAnimation(0f, 1f).apply {
+                duration = 700
+            })
+            addAnimation(ScaleAnimation(
             0.7f, 1f,
             0.7f, 1f,
             Animation.RELATIVE_TO_SELF, 0.5f,
             Animation.RELATIVE_TO_SELF, 0.5f
-        ).apply {
-            duration = 800
-            startOffset = 200
-            interpolator = AccelerateDecelerateInterpolator()
-        }
-        
-        val logoAnimSet = AnimationSet(true).apply {
-            addAnimation(logoFadeIn)
-            addAnimation(logoScale)
+            ).apply {
+                duration = 700
+                interpolator = AccelerateDecelerateInterpolator()
+            })
+            startOffset = 100
             fillAfter = true
         }
-        binding.logoContainer.startAnimation(logoAnimSet)
-        
-        // Brand name animation - fade in with slight delay
-        val brandFadeIn = AlphaAnimation(0f, 1f).apply {
-            duration = 600
-            startOffset = 600
+        binding.ivLogoMark.startAnimation(logoAnimation)
+        binding.tvWelcome.startAnimation(fadeUpAnimation(350))
+        binding.ivWordmark.startAnimation(fadeUpAnimation(650))
+    }
+
+    private fun fadeUpAnimation(startOffset: Long): AnimationSet {
+        return AnimationSet(true).apply {
+            addAnimation(AlphaAnimation(0f, 1f).apply {
+                duration = 600
+            })
+            addAnimation(TranslateAnimation(
+                0f, 0f,
+                18f, 0f
+            ).apply {
+                duration = 600
+                interpolator = AccelerateDecelerateInterpolator()
+            })
+            this.startOffset = startOffset
             fillAfter = true
         }
-        binding.brandName.startAnimation(brandFadeIn)
-        
-        // Tagline animation - fade in with more delay
-        val taglineFadeIn = AlphaAnimation(0f, 1f).apply {
-            duration = 600
-            startOffset = 900
-            fillAfter = true
-        }
-        binding.tagline.startAnimation(taglineFadeIn)
-        
-        // Center content fade in
-        val centerFadeIn = AlphaAnimation(0f, 1f).apply {
-            duration = 800
-            startOffset = 1000
-            fillAfter = true
-        }
-        binding.centerContent.startAnimation(centerFadeIn)
     }
     
     private fun navigateToLogin() {

@@ -34,28 +34,31 @@
                                         </div>
                                     </div>
                                 </td>
-                                <td>${{ number_format($item->price, 2) }}</td>
-                                <td>{{ $item->quantity }}</td>
-                                <td>${{ number_format($item->price * $item->quantity, 2) }}</td>
+                                <td>Rp{{ number_format($item->price, 0, ',', '.') }}</td>
+                                <td>
+                                    {{ $item->quantity }}
+                                    {{ $item->unit === 'dozen' ? 'lusinan (12 pcs)' : 'pcs' }}
+                                </td>
+                                <td>Rp{{ number_format($item->price * $item->quantity, 0, ',', '.') }}</td>
                             </tr>
                             @endforeach
                         </tbody>
                         <tfoot class="table-light">
                             <tr>
                                 <td colspan="3" class="text-end pe-4"><strong>Subtotal</strong></td>
-                                <td>${{ number_format($order->subtotal, 2) }}</td>
+                                <td>Rp{{ number_format($order->subtotal, 0, ',', '.') }}</td>
                             </tr>
                             <tr>
                                 <td colspan="3" class="text-end pe-4">Shipping</td>
-                                <td>${{ number_format($order->shipping, 2) }}</td>
+                                <td>Rp{{ number_format($order->shipping, 0, ',', '.') }}</td>
                             </tr>
                             <tr>
                                 <td colspan="3" class="text-end pe-4">Tax</td>
-                                <td>${{ number_format($order->tax, 2) }}</td>
+                                <td>Rp{{ number_format($order->tax, 0, ',', '.') }}</td>
                             </tr>
                             <tr>
                                 <td colspan="3" class="text-end pe-4"><strong>Total</strong></td>
-                                <td><strong>${{ number_format($order->total, 2) }}</strong></td>
+                                <td><strong>Rp{{ number_format($order->total, 0, ',', '.') }}</strong></td>
                             </tr>
                         </tfoot>
                     </table>
@@ -70,21 +73,21 @@
                 <div class="row">
                     <div class="col-md-6">
                         <p class="mb-1 text-muted">Shipping Name</p>
-                        <p class="fw-medium">{{ $order->shipping_name ?? 'N/A' }}</p>
+                        <p class="fw-medium mb-0" style="color: #f3f6ff;">{{ $order->shipping_name ?? 'N/A' }}</p>
                     </div>
                     <div class="col-md-6">
                         <p class="mb-1 text-muted">Payment Method</p>
-                        <p class="fw-medium">{{ ucfirst($order->payment_method ?? 'Card') }}</p>
+                        <p class="fw-medium mb-0" style="color: #f3f6ff;">{{ ucfirst($order->payment_method ?? 'Card') }}</p>
                     </div>
                 </div>
-                <div class="row">
+                <div class="row mt-3">
                     <div class="col-md-6">
                         <p class="mb-1 text-muted">Address</p>
-                        <p class="fw-medium">{{ $order->shipping_address ?? 'N/A' }}</p>
+                        <p class="fw-medium mb-0" style="color: #f3f6ff;">{{ $order->shipping_address ?? 'N/A' }}</p>
                     </div>
                     <div class="col-md-6">
                         <p class="mb-1 text-muted">City & ZIP</p>
-                        <p class="fw-medium">{{ $order->shipping_city ?? '' }} {{ $order->shipping_zip ?? '' }}</p>
+                        <p class="fw-medium mb-0" style="color: #f3f6ff;">{{ $order->shipping_city ?? '' }} {{ $order->shipping_zip ?? '' }}</p>
                     </div>
                 </div>
             </div>

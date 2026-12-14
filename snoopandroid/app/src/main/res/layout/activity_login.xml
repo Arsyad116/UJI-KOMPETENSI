@@ -3,26 +3,47 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/navy_dark"
+    android:background="@color/background_dark"
     android:fillViewport="true">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingHorizontal="32dp">
+        android:paddingHorizontal="28dp"
+        android:paddingBottom="32dp">
+
+        <ImageView
+            android:layout_width="match_parent"
+            android:layout_height="460dp"
+            android:importantForAccessibility="no"
+            android:scaleType="fitXY"
+            android:src="@drawable/bg_login_decoration"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <!-- Back Button -->
         <ImageButton
             android:id="@+id/btnBack"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:layout_marginTop="48dp"
-            android:background="?attr/selectableItemBackgroundBorderless"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_marginTop="40dp"
+            android:background="@drawable/bg_login_back"
             android:contentDescription="Back"
             android:src="@drawable/ic_arrow_back"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toTopOf="parent"
             app:tint="@color/white" />
+
+        <ImageView
+            android:id="@+id/ivLoginLogo"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginTop="40dp"
+            android:contentDescription="@string/app_name"
+            android:src="@drawable/ic_launcher_foreground"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
 
         <!-- Welcome Title -->
         <TextView
@@ -30,41 +51,53 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginTop="48dp"
-            android:fontFamily="sans-serif-bold"
-            android:text="Welcome Back"
+            android:fontFamily="sans-serif-black"
+            android:text="Welcome"
             android:textColor="@color/white"
-            android:textSize="28sp"
+            android:textSize="36sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/btnBack" />
+
+        <TextView
+            android:id="@+id/tvWelcomeAccent"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:fontFamily="sans-serif-black"
+            android:text="back."
+            android:textColor="@color/gold_primary"
+            android:textSize="36sp"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvWelcome" />
 
         <!-- Subtitle -->
         <TextView
             android:id="@+id/tvSubtitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="14dp"
             android:fontFamily="sans-serif-medium"
-            android:text="Enter your credentials to access the marketplace"
+            android:text="Enter your credentials to access the snoopkick marketplace."
             android:textColor="@color/gray_400"
-            android:textSize="14sp"
+            android:textSize="16sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/tvWelcome" />
+            app:layout_constraintTop_toBottomOf="@id/tvWelcomeAccent" />
 
         <!-- Email Label -->
         <TextView
             android:id="@+id/tvEmailLabel"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="48dp"
             android:layout_marginStart="4dp"
+            android:layout_marginTop="34dp"
             android:fontFamily="sans-serif-bold"
-            android:letterSpacing="0.15"
+            android:letterSpacing="0.12"
             android:text="EMAIL ADDRESS"
             android:textAllCaps="true"
-            android:textColor="@color/gray_500"
-            android:textSize="10sp"
+            android:textColor="@color/gray_400"
+            android:textSize="12sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvSubtitle" />
@@ -73,15 +106,15 @@
         <EditText
             android:id="@+id/etEmail"
             android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_marginTop="6dp"
-            android:background="@drawable/bg_input"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/bg_login_input"
             android:hint="name@example.com"
             android:inputType="textEmailAddress"
             android:paddingHorizontal="16dp"
             android:textColor="@color/white"
-            android:textColorHint="@color/gray_600"
-            android:textSize="14sp"
+            android:textColorHint="@color/gray_500"
+            android:textSize="16sp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvEmailLabel" />
@@ -91,14 +124,14 @@
             android:id="@+id/tvPasswordLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
             android:layout_marginStart="4dp"
+            android:layout_marginTop="22dp"
             android:fontFamily="sans-serif-bold"
-            android:letterSpacing="0.15"
+            android:letterSpacing="0.12"
             android:text="PASSWORD"
             android:textAllCaps="true"
-            android:textColor="@color/gray_500"
-            android:textSize="10sp"
+            android:textColor="@color/gray_400"
+            android:textSize="12sp"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/etEmail" />
 
@@ -108,11 +141,11 @@
             android:layout_height="wrap_content"
             android:layout_marginEnd="4dp"
             android:fontFamily="sans-serif-bold"
-            android:letterSpacing="0.15"
+            android:letterSpacing="0.12"
             android:text="FORGOT?"
             android:textAllCaps="true"
-            android:textColor="@color/gray_400"
-            android:textSize="10sp"
+            android:textColor="@color/gold_primary"
+            android:textSize="12sp"
             app:layout_constraintBaseline_toBaselineOf="@id/tvPasswordLabel"
             app:layout_constraintEnd_toEndOf="parent" />
 
@@ -120,8 +153,8 @@
         <FrameLayout
             android:id="@+id/passwordContainer"
             android:layout_width="0dp"
-            android:layout_height="56dp"
-            android:layout_marginTop="6dp"
+            android:layout_height="54dp"
+            android:layout_marginTop="8dp"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/tvPasswordLabel">
@@ -130,14 +163,14 @@
                 android:id="@+id/etPassword"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:background="@drawable/bg_input"
+                android:background="@drawable/bg_login_input"
                 android:hint="••••••••"
                 android:inputType="textPassword"
                 android:paddingHorizontal="16dp"
                 android:paddingEnd="48dp"
                 android:textColor="@color/white"
-                android:textColorHint="@color/gray_600"
-                android:textSize="14sp" />
+                android:textColorHint="@color/gray_500"
+                android:textSize="16sp" />
 
             <ImageButton
                 android:id="@+id/btnTogglePassword"
@@ -147,7 +180,7 @@
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:contentDescription="Toggle password visibility"
                 android:src="@drawable/ic_visibility_off"
-                app:tint="@color/gray_500" />
+                app:tint="@color/gray_400" />
         </FrameLayout>
 
         <!-- Sign In Button -->
@@ -155,35 +188,68 @@
             android:id="@+id/btnSignIn"
             android:layout_width="0dp"
             android:layout_height="56dp"
-            android:layout_marginTop="32dp"
-            android:background="@drawable/ripple_button_primary"
+            android:layout_marginTop="28dp"
+            android:background="@drawable/bg_login_primary"
             android:fontFamily="sans-serif-bold"
             android:text="Sign In"
             android:textAllCaps="false"
             android:textColor="@color/black"
-            android:textSize="14sp"
+            android:textSize="17sp"
+            android:backgroundTint="@null"
+            app:backgroundTint="@null"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@id/passwordContainer" />
+
+        <TextView
+            android:id="@+id/tvLoginNotice"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:accessibilityLiveRegion="polite"
+            android:textColor="@color/error"
+            android:textSize="13sp"
+            android:visibility="gone"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/btnSignIn" />
+
+        <!-- Login with OTP Button -->
+        <Button
+            android:id="@+id/btnOtpLogin"
+            android:layout_width="0dp"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_login_otp"
+            android:fontFamily="sans-serif-medium"
+            android:text="Login with OTP"
+            android:textAllCaps="false"
+            android:textColor="@color/gold_primary"
+            android:textSize="16sp"
+            android:backgroundTint="@null"
+            app:backgroundTint="@null"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toBottomOf="@id/tvLoginNotice" />
 
         <!-- Divider -->
         <View
             android:id="@+id/dividerLeft"
             android:layout_width="0dp"
             android:layout_height="1dp"
-            android:layout_marginTop="40dp"
+            android:layout_marginTop="30dp"
             android:alpha="0.5"
             android:background="@color/gray_800"
             app:layout_constraintEnd_toStartOf="@id/tvDividerText"
             app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/btnSignIn" />
+            app:layout_constraintTop_toBottomOf="@id/btnOtpLogin" />
 
         <TextView
             android:id="@+id/tvDividerText"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:fontFamily="sans-serif-bold"
-            android:letterSpacing="0.15"
+            android:letterSpacing="0.12"
             android:paddingHorizontal="16dp"
             android:text="OR CONTINUE WITH"
             android:textAllCaps="true"
@@ -210,7 +276,7 @@
             android:id="@+id/socialButtons"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:layout_marginTop="40dp"
+            android:layout_marginTop="24dp"
             android:orientation="horizontal"
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintStart_toStartOf="parent"
@@ -219,32 +285,34 @@
             <Button
                 android:id="@+id/btnGoogle"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="52dp"
                 android:layout_marginEnd="8dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_button_secondary"
-                android:drawableStart="@drawable/ic_google"
-                android:drawablePadding="8dp"
+                android:background="@drawable/bg_login_social"
                 android:fontFamily="sans-serif-bold"
                 android:letterSpacing="0.1"
+                android:gravity="center"
                 android:text="GOOGLE"
                 android:textColor="@color/white"
-                android:textSize="10sp" />
+                android:textSize="13sp"
+                android:backgroundTint="@null"
+                app:backgroundTint="@null" />
 
             <Button
                 android:id="@+id/btnApple"
                 android:layout_width="0dp"
-                android:layout_height="48dp"
+                android:layout_height="52dp"
                 android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_button_secondary"
-                android:drawableStart="@drawable/ic_apple"
-                android:drawablePadding="8dp"
+                android:background="@drawable/bg_login_social"
                 android:fontFamily="sans-serif-bold"
                 android:letterSpacing="0.1"
+                android:gravity="center"
                 android:text="APPLE"
                 android:textColor="@color/white"
-                android:textSize="10sp" />
+                android:textSize="13sp"
+                android:backgroundTint="@null"
+                app:backgroundTint="@null" />
         </LinearLayout>
 
         <!-- Sign Up Link -->
@@ -252,7 +320,7 @@
             android:id="@+id/signUpContainer"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="56dp"
             android:gravity="center"
             android:orientation="horizontal"
             app:layout_constraintEnd_toEndOf="parent"
@@ -262,10 +330,9 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:fontFamily="sans-serif-medium"
                 android:text="Don't have an account? "
-                android:textColor="@color/gray_500"
-                android:textSize="14sp" />
+                android:textColor="@color/gray_400"
+                android:textSize="16sp" />
 
             <TextView
                 android:id="@+id/tvSignUp"
@@ -273,39 +340,8 @@
                 android:layout_height="wrap_content"
                 android:fontFamily="sans-serif-bold"
                 android:text="Sign Up"
-                android:textColor="@color/white"
-                android:textSize="14sp" />
-        </LinearLayout>
-
-        <!-- Secure Footer -->
-        <LinearLayout
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
-            android:layout_marginBottom="40dp"
-            android:gravity="center"
-            android:orientation="horizontal"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/signUpContainer">
-
-            <ImageView
-                android:layout_width="12dp"
-                android:layout_height="12dp"
-                android:src="@drawable/ic_lock"
-                app:tint="@color/gray_600" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:fontFamily="sans-serif-bold"
-                android:letterSpacing="0.2"
-                android:text="ENCRYPTED &amp; SECURE"
-                android:textAllCaps="true"
-                android:textColor="@color/gray_600"
-                android:textSize="10sp" />
+                android:textColor="@color/gold_primary"
+                android:textSize="16sp" />
         </LinearLayout>
 
     </androidx.constraintlayout.widget.ConstraintLayout>

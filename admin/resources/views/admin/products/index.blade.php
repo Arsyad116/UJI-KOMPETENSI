@@ -58,7 +58,7 @@
                             </div>
                         </td>
                         <td>{{ $product->brand }}</td>
-                        <td>${{ number_format($product->price, 2) }}</td>
+                        <td>Rp{{ number_format($product->price, 0, ',', '.') }}</td>
                         <td>{{ $product->stock }}</td>
                         <td>
                             @if($product->is_featured)

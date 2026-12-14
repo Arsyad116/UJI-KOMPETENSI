@@ -1,0 +1,135 @@
+[2026-10-04 14:34:16] Google login request received - Method: POST
+[2026-10-04 14:34:16] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-10-04 14:34:16] Database connected successfully
+[2026-10-04 14:34:16] User query executed - Rows found: 1
+[2026-10-04 14:34:16] User found, proceeding with login
+[2026-10-04 14:34:16] Login successful for user: 5
+[2026-10-04 15:05:30] Google login request received - Method: POST
+[2026-10-04 15:05:30] POST data - Email: bojankrucuk@gmail.com, Name: bojan krucuk, Token present: yes
+[2026-10-04 15:05:30] Database connected successfully
+[2026-10-04 15:05:30] User query executed - Rows found: 0
+[2026-10-04 15:05:30] User not found, creating new account
+[2026-10-04 15:05:30] New user created with ID: 6
+[2026-10-04 15:05:30] New account created and logged in - User ID: 6
+[2026-10-19 03:55:17] Google login request received - Method: POST
+[2026-10-19 03:55:17] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-10-19 03:55:17] Database connected successfully
+[2026-10-19 03:55:17] User query executed - Rows found: 1
+[2026-10-19 03:55:17] User found, proceeding with login
+[2026-10-19 03:55:17] Login successful for user: 5
+[2026-10-19 04:04:17] Google login request received - Method: POST
+[2026-10-19 04:04:17] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-10-19 04:04:17] Database connected successfully
+[2026-10-19 04:04:17] User query executed - Rows found: 1
+[2026-10-19 04:04:17] User found, proceeding with login
+[2026-10-19 04:04:17] Login successful for user: 5
+[2026-10-25 18:58:04] Google login request received - Method: POST
+[2026-10-25 18:58:04] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-10-25 18:58:04] Database connected successfully
+[2026-10-25 18:58:04] User query executed - Rows found: 1
+[2026-10-25 18:58:04] User found, proceeding with login
+[2026-10-25 18:58:04] Login successful for user: 5
+[2026-11-09 04:29:44] Google login request received - Method: POST
+[2026-11-09 04:29:44] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-11-09 04:29:44] Database connected successfully
+[2026-11-09 04:29:44] User query executed - Rows found: 1
+[2026-11-09 04:29:44] User found, proceeding with login
+[2026-11-09 04:29:44] Login successful for user: 5
+[2026-11-16 06:37:15] Google login request received - Method: POST
+[2026-11-16 06:37:15] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-11-16 06:37:15] Database connected successfully
+[2026-11-16 06:37:15] User query executed - Rows found: 1
+[2026-11-16 06:37:15] User found, proceeding with login
+[2026-11-16 06:37:15] Login successful for user: 5
+[2026-11-23 03:18:40] Google login request received - Method: POST
+[2026-11-23 03:18:40] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-11-23 03:18:40] Database connected successfully
+[2026-11-23 03:18:40] User query executed - Rows found: 1
+[2026-11-23 03:18:40] User found, proceeding with login
+[2026-11-23 03:18:40] Login successful for user: 5
+[2026-11-29 16:10:33] Google login request received - Method: POST
+[2026-11-29 16:10:33] POST data - Email: apicihuy108@gmail.com, Name: apicihuy, Token present: yes
+[2026-11-29 16:10:33] Database connected successfully
+[2026-11-29 16:10:33] User query executed - Rows found: 1
+[2026-11-29 16:10:33] User found, proceeding with login
+[2026-11-29 16:10:33] Avatar updated for user: 9
+[2026-11-29 16:10:33] Login successful for user: 9
+[2026-11-29 16:52:35] Google login request received - Method: POST
+[2026-11-29 16:52:35] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-11-29 16:52:35] Database connected successfully
+[2026-11-29 16:52:35] User query executed - Rows found: 1
+[2026-11-29 16:52:35] User found, proceeding with login
+[2026-11-29 16:52:35] Login successful for user: 5
+[2026-11-29 17:47:56] Google login request received - Method: POST
+[2026-11-29 17:47:56] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-11-29 17:47:56] Database connected successfully
+[2026-11-29 17:47:56] User query executed - Rows found: 1
+[2026-11-29 17:47:56] User found, proceeding with login
+[2026-11-29 17:47:56] Login successful for user: 5
+[2026-11-29 19:24:57] Google login request received - Method: POST
+[2026-11-29 19:24:57] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-11-29 19:24:57] Database connected successfully
+[2026-11-29 19:24:57] User query executed - Rows found: 1
+[2026-11-29 19:24:57] User found, proceeding with login
+[2026-11-29 19:24:57] Login successful for user: 5
+[2026-11-30 01:21:33] Google login request received - Method: POST
+[2026-11-30 01:21:33] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-11-30 01:21:33] Database connected successfully
+[2026-11-30 01:56:36] Google login request received - Method: POST
+[2026-11-30 01:56:36] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-11-30 01:56:36] Database connected successfully
+[2026-11-30 01:57:39] Google login request received - Method: POST
+[2026-11-30 01:57:39] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-11-30 01:57:39] Database connected successfully
+[2026-11-30 02:00:16] Google login request received - Method: POST
+[2026-11-30 02:00:16] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-11-30 02:00:16] Database connected successfully
+[2026-11-30 02:00:27] Google login request received - Method: POST
+[2026-11-30 02:00:27] POST data - Email: powfucoolsbay@gmail.com, Name: powfu coolsbay, Token present: yes
+[2026-11-30 02:00:27] Database connected successfully
+[2026-11-30 02:10:51] Google login request received - Method: POST
+[2026-11-30 02:10:51] POST data - Email: , Name: , Token present: no
+[2026-11-30 02:10:51] Validation failed - ID token: missing, Email: missing
+[2026-11-30 02:14:40] Google login request received - Method: POST
+[2026-11-30 02:14:40] POST data - Email: , Name: , Token present: no
+[2026-11-30 02:14:40] Validation failed - ID token: missing, Email: missing
+[2026-11-30 02:20:18] Google login request received - Method: POST
+[2026-11-30 02:20:18] POST data - Email: , Name: , Token present: no
+[2026-11-30 02:20:18] Validation failed - ID token: missing, Email: missing
+[2026-11-30 02:29:31] Google login request received - Method: POST
+[2026-11-30 02:29:31] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-11-30 02:29:31] Database connected successfully
+[2026-11-30 02:29:31] User query executed - Rows found: 0
+[2026-11-30 02:29:31] User not found, creating new account
+[2026-11-30 02:29:31] New user created with ID: 12
+[2026-11-30 02:29:31] New account created and logged in - User ID: 12
+[2026-11-30 06:34:20] Google login request received - Method: POST
+[2026-11-30 06:34:20] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-11-30 06:34:20] Database connected successfully
+[2026-11-30 06:34:20] User query executed - Rows found: 1
+[2026-11-30 06:34:20] User found, proceeding with login
+[2026-11-30 06:34:20] Login successful for user: 12
+[2026-11-30 07:15:40] Google login request received - Method: POST
+[2026-11-30 07:15:40] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-11-30 07:15:40] Database connected successfully
+[2026-11-30 07:15:40] User query executed - Rows found: 1
+[2026-11-30 07:15:40] User found, proceeding with login
+[2026-11-30 07:15:40] Login successful for user: 12
+[2026-12-01 01:15:06] Google login request received - Method: POST
+[2026-12-01 01:15:07] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-12-01 01:15:07] Database connected successfully
+[2026-12-01 01:15:07] User query executed - Rows found: 1
+[2026-12-01 01:15:07] User found, proceeding with login
+[2026-12-01 01:15:08] Login successful for user: 12
+[2026-12-01 02:09:17] Google login request received - Method: POST
+[2026-12-01 02:09:17] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-12-01 02:09:17] Database connected successfully
+[2026-12-01 02:09:17] User query executed - Rows found: 1
+[2026-12-01 02:09:17] User found, proceeding with login
+[2026-12-01 02:09:17] Login successful for user: 12
+[2026-12-01 04:15:39] Google login request received - Method: POST
+[2026-12-01 04:15:39] POST data - Email: parsyad86@gmail.com, Name: Arsyad Putra, Token present: yes
+[2026-12-01 04:15:39] Database connected successfully
+[2026-12-01 04:15:39] User query executed - Rows found: 1
+[2026-12-01 04:15:39] User found, proceeding with login
+[2026-12-01 04:15:39] Login successful for user: 12

@@ -8,8 +8,19 @@ object FormatUtils {
     
     // Format price to currency
     fun formatPrice(price: Double): String {
-        val format = NumberFormat.getCurrencyInstance(Locale.US)
+        val format = NumberFormat.getCurrencyInstance(Locale("id", "ID")).apply {
+            maximumFractionDigits = 0
+            minimumFractionDigits = 0
+        }
         return format.format(price)
+    }
+
+    fun formatRupiah(price: Double): String {
+        val format = NumberFormat.getNumberInstance(Locale.forLanguageTag("id-ID")).apply {
+            maximumFractionDigits = 0
+            minimumFractionDigits = 0
+        }
+        return "Rp ${format.format(price)}"
     }
     
     // Format price without currency symbol

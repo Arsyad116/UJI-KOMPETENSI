@@ -108,7 +108,72 @@
     </div>
 </div>
 
+<div class="card mt-4">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <span>Edit Product Categories</span>
+        <span class="badge bg-primary rounded-pill">{{ $products->total() }} products</span>
+    </div>
+    <div class="card-body">
+        <p class="text-muted">Choose an existing category for each product, then save your change.</p>
+        @error('category_id')
+            <div class="alert alert-danger" role="alert">{{ $message }}</div>
+        @enderror
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Current Category</th>
+                        <th>New Category</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse($products as $product)
+                    <tr>
+                        <td>
+                            <div class="fw-medium">{{ $product->name }}</div>
+                            <small class="text-muted">{{ $product->brand }}</small>
+                        </td>
+                        <td>{{ $product->category->name ?? 'No Category' }}</td>
+                        <td colspan="2">
+                            <form action="{{ route('admin.categories.products.update', $product) }}" method="POST" class="d-flex gap-2">
+                                @csrf
+                                @method('PATCH')
+                                <input type="hidden" name="page" value="{{ $products->currentPage() }}">
+                                <select name="category_id" class="form-select" aria-label="Category for {{ $product->name }}" required>
+                                    <option value="">Select category</option>
+                                    @foreach($categories as $category)
+                                        <option value="{{ $category->id }}" {{ $product->category_id == $category->id ? 'selected' : '' }}>
+                                            {{ $category->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                                <button type="submit" class="btn btn-outline-primary text-nowrap">
+                                    <i class="bi bi-check-lg me-1"></i>Save
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    @empty
+                    <tr>
+                        <td colspan="4" class="text-center py-4 text-muted">No products available</td>
+                    </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        <div class="d-flex justify-content-center mt-3">
+            {{ $products->links() }}
+        </div>
+    </div>
+</div>
+
 <script>
+const categoryUpdateUrl = @json(route('admin.categories.update', ['category' => '__CATEGORY_ID__']));
+
 function editCategory(id, name, iconUrl) {
     document.getElementById('form-title').textContent = 'Edit Category';
     document.getElementById('category-name').value = name;
@@ -118,7 +183,7 @@ function editCategory(id, name, iconUrl) {
     
     // Update form action and method
     const form = document.getElementById('category-form');
-    form.action = '/admin/categories/' + id;
+    form.action = categoryUpdateUrl.replace('__CATEGORY_ID__', id);
     document.getElementById('method-field').innerHTML = '@method("PUT")';
 }
 

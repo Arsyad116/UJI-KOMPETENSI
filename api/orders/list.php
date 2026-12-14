@@ -26,7 +26,7 @@ $orders = [];
 while ($row = $result->fetch_assoc()) {
     // Get order items
     $itemStmt = $conn->prepare("
-        SELECT product_id, product_name, product_image, price, quantity 
+        SELECT product_id, product_name, product_image, price, quantity, unit
         FROM order_items 
         WHERE order_id = ?
     ");
@@ -41,7 +41,8 @@ while ($row = $result->fetch_assoc()) {
             'product_name' => $item['product_name'],
             'product_image' => $item['product_image'],
             'price' => (float)$item['price'],
-            'quantity' => (int)$item['quantity']
+            'quantity' => (int)$item['quantity'],
+            'unit' => $item['unit'] ?? 'pcs'
         ];
     }
     $itemStmt->close();

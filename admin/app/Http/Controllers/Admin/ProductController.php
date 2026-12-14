@@ -43,7 +43,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:200',
             'brand' => 'required|string|max:100',
-            'price' => 'required|numeric|min:0',
+            'price' => 'required|numeric|min:1000',
             'image_url' => 'required|url',
             'size' => 'required|string|max:20',
             'condition' => 'required|string|max:50',
@@ -75,7 +75,7 @@ class ProductController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:200',
             'brand' => 'required|string|max:100',
-            'price' => 'required|numeric|min:0',
+            'price' => 'required|numeric|min:1000',
             'image_url' => 'required|url',
             'size' => 'required|string|max:20',
             'condition' => 'required|string|max:50',

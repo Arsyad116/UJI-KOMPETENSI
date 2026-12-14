@@ -9,9 +9,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 // Get query parameters
 $category = isset($_GET['category']) ? trim($_GET['category']) : null;
 $search = isset($_GET['search']) ? trim($_GET['search']) : null;
-$page = isset($_GET['page']) ? (int)$_GET['page'] : 1;
-$limit = isset($_GET['limit']) ? (int)$_GET['limit'] : 20;
+$categoryId = isset($_GET['category_id']) && $_GET['category_id'] !== ''
+    ? filter_var($_GET['category_id'], FILTER_VALIDATE_INT)
+    : null;
+$page = max(1, isset($_GET['page']) ? (int)$_GET['page'] : 1);
+$limit = min(100, max(1, isset($_GET['limit']) ? (int)$_GET['limit'] : 20));
 $offset = ($page - 1) * $limit;
+
+if (isset($_GET['category_id']) && $_GET['category_id'] !== '' && ($categoryId === false || $categoryId <= 0)) {
+    sendResponse(false, 'Invalid category ID', null, 400);
+}
 
 // Connect to database
 $conn = getConnection();
@@ -22,11 +29,16 @@ $countQuery = "SELECT COUNT(*) as total FROM products p WHERE 1=1";
 $params = [];
 $types = "";
 
-// Filter by category
-if ($category && $category !== 'All') {
+// Prefer the category ID so Android uses the same assignment as the admin website.
+if ($categoryId !== null) {
+    $query .= " AND p.category_id = ?";
+    $countQuery .= " AND p.category_id = ?";
+    $params[] = $categoryId;
+    $types .= "i";
+} elseif ($category && $category !== 'All') {
     if ($category === 'Luxury') {
-        $query .= " AND (p.brand = 'Balenciaga' OR p.price > 500)";
-        $countQuery .= " AND (p.brand = 'Balenciaga' OR p.price > 500)";
+        $query .= " AND (p.brand = 'Balenciaga' OR p.price > 500000)";
+        $countQuery .= " AND (p.brand = 'Balenciaga' OR p.price > 500000)";
     } else {
         $query .= " AND (c.name = ? OR p.brand LIKE ?)";
         $countQuery .= " AND (c.name = ? OR p.brand LIKE ?)";
@@ -82,21 +94,24 @@ while ($row = $result->fetch_assoc()) {
         'size' => $row['size'],
         'condition' => $row['condition'],
         'description' => $row['description'],
+        'category_name' => $row['category_name'],
         'is_verified' => (bool)$row['is_verified'],
         'year' => $row['year'],
         'has_original_box' => (bool)$row['has_original_box'],
         'category_id' => $row['category_id'] ? (int)$row['category_id'] : null,
         'stock' => (int)$row['stock'],
+        'supports_wholesale' => (bool)$row['supports_wholesale'],
+        'bulk_discount_percent' => (int)$row['bulk_discount_percent'],
         'created_at' => $row['created_at']
     ];
 }
 
-$totalPages = ceil($totalItems / $limit);
+$totalPages = (int) ceil($totalItems / $limit);
+$stmt->close();
+$conn->close();
 
-sendResponse(true, 'Products retrieved successfully', $products, 200);
-
-// Add pagination info
-$response = [
+http_response_code(200);
+echo json_encode([
     'success' => true,
     'message' => 'Products retrieved successfully',
     'data' => $products,
@@ -106,12 +121,6 @@ $response = [
         'total_items' => $totalItems,
         'per_page' => $limit
     ]
-];
-
-header("Content-Type: application/json");
-echo json_encode($response);
-
-$stmt->close();
-$conn->close();
+]);
 exit();
 ?>

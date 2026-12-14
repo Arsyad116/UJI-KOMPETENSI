@@ -8,8 +8,8 @@ import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.snoopkick.R
 import com.example.snoopkick.databinding.ItemCartBinding
 import com.example.snoopkick.models.CartItem
-import java.text.NumberFormat
-import java.util.Locale
+import com.example.snoopkick.utils.FormatUtils
+import com.example.snoopkick.utils.PurchaseUnit
 
 class CartAdapter(
     private var cartItems: MutableList<CartItem>,
@@ -17,7 +17,6 @@ class CartAdapter(
     private val onRemoveItem: (productId: Int) -> Unit
 ) : RecyclerView.Adapter<CartAdapter.CartViewHolder>() {
     
-    private val formatter = NumberFormat.getCurrencyInstance(Locale.US)
     
     inner class CartViewHolder(private val binding: ItemCartBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -34,8 +33,14 @@ class CartAdapter(
             
             // Set product info
             binding.tvProductName.text = product.name
-            binding.tvProductDetails.text = "${product.size} • ${product.condition}"
-            binding.tvProductPrice.text = formatter.format(product.price)
+            val pricing = item.pricing
+            binding.tvProductDetails.text = buildString {
+                append("Size ${product.size} · ${product.condition}")
+                if (item.unit != PurchaseUnit.PCS) {
+                    append(" · ${item.unit.label}")
+                }
+            }
+            binding.tvProductPrice.text = FormatUtils.formatRupiah(pricing.subtotal / item.quantity)
             binding.tvQuantity.text = item.quantity.toString()
             
             // Quantity controls

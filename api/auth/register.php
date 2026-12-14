@@ -10,10 +10,20 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $name = isset($_POST['name']) ? trim($_POST['name']) : '';
 $email = isset($_POST['email']) ? trim($_POST['email']) : '';
 $password = isset($_POST['password']) ? $_POST['password'] : '';
+$captchaToken = isset($_POST['captcha_token']) ? trim($_POST['captcha_token']) : '';
 
 // Validate input
 if (empty($name)) {
-    sendResponse(false, 'Name is required', null, 400);
+    sendResponse(false, 'Username is required', null, 400);
+}
+
+if (!preg_match('/\A(?=[A-Za-z0-9._-]*[_.-])[A-Z][A-Za-z0-9._-]*\z/', $name)) {
+    sendResponse(
+        false,
+        'Username must start with an uppercase A-Z letter, contain at least one of _, . or -, and use only ASCII letters, numbers, _, . or - without spaces.',
+        null,
+        400
+    );
 }
 
 if (empty($email)) {
@@ -28,8 +38,19 @@ if (empty($password)) {
     sendResponse(false, 'Password is required', null, 400);
 }
 
-if (strlen($password) < 6) {
-    sendResponse(false, 'Password must be at least 6 characters', null, 400);
+if (
+    strlen($password) < 6 ||
+    !preg_match('/\A[A-Z]/', $password) ||
+    !preg_match('/[0-9]{2,}\z/', $password) ||
+    !preg_match('/[!._-]/', $password) ||
+    !preg_match('/\A[A-Za-z0-9!._-]+\z/', $password)
+) {
+    sendResponse(
+        false,
+        'Password must be at least 6 characters, start with an uppercase A-Z letter, end with at least 2 digits, contain at least one of !, ., - or _, and use no other characters.',
+        null,
+        400
+    );
 }
 
 // Connect to database
@@ -45,6 +66,11 @@ if ($result->num_rows > 0) {
     sendResponse(false, 'Email already registered', null, 409);
 }
 $stmt->close();
+
+$captcha = verifyRecaptchaEnterpriseToken($captchaToken, 'signup');
+if (!$captcha['valid']) {
+    sendResponse(false, $captcha['message'], null, $captcha['http_code']);
+}
 
 // Hash password
 $hashedPassword = password_hash($password, PASSWORD_DEFAULT);

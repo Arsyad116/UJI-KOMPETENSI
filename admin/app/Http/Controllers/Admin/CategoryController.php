@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Category;
+use App\Models\Product;
 use Illuminate\Http\Request;
 
 class CategoryController extends Controller
@@ -11,7 +12,9 @@ class CategoryController extends Controller
     public function index()
     {
         $categories = Category::withCount('products')->get();
-        return view('admin.categories.index', compact('categories'));
+        $products = Product::with('category')->orderBy('name')->paginate(10);
+
+        return view('admin.categories.index', compact('categories', 'products'));
     }
 
     public function store(Request $request)
@@ -30,7 +33,7 @@ class CategoryController extends Controller
     public function update(Request $request, Category $category)
     {
         $validated = $request->validate([
-            'name' => 'required|string|max:50|unique:categories,name,' . $category->id,
+            'name' => 'required|string|max:50|unique:categories,name,'.$category->id,
             'icon_url' => 'nullable|url',
         ]);
 
@@ -38,6 +41,18 @@ class CategoryController extends Controller
 
         return redirect()->route('admin.categories.index')
             ->with('success', 'Category updated successfully!');
+    }
+
+    public function updateProductCategory(Request $request, Product $product)
+    {
+        $validated = $request->validate([
+            'category_id' => 'required|integer|exists:categories,id',
+        ]);
+
+        $product->update($validated);
+
+        return redirect()->route('admin.categories.index', ['page' => $request->input('page', 1)])
+            ->with('success', 'Product category updated successfully!');
     }
 
     public function destroy(Category $category)

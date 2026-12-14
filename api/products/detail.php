@@ -37,11 +37,14 @@ $product = [
     'size' => $row['size'],
     'condition' => $row['condition'],
     'description' => $row['description'],
+    'category_name' => $row['category_name'],
     'is_verified' => (bool)$row['is_verified'],
     'year' => $row['year'],
     'has_original_box' => (bool)$row['has_original_box'],
     'category_id' => $row['category_id'] ? (int)$row['category_id'] : null,
     'stock' => (int)$row['stock'],
+    'supports_wholesale' => (bool)$row['supports_wholesale'],
+    'bulk_discount_percent' => (int)$row['bulk_discount_percent'],
     'created_at' => $row['created_at']
 ];
 

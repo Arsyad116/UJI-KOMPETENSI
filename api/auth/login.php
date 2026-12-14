@@ -9,10 +9,16 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 // Get POST data
 $email = isset($_POST['email']) ? trim($_POST['email']) : '';
 $password = isset($_POST['password']) ? $_POST['password'] : '';
+$captchaToken = isset($_POST['captcha_token']) ? trim($_POST['captcha_token']) : '';
 
 // Validate input
 if (empty($email) || empty($password)) {
     sendResponse(false, 'Email and password are required', null, 400);
+}
+
+$captcha = verifyRecaptchaEnterpriseToken($captchaToken, 'login');
+if (!$captcha['valid']) {
+    sendResponse(false, $captcha['message'], null, $captcha['http_code']);
 }
 
 // Connect to database
@@ -25,14 +31,14 @@ $stmt->execute();
 $result = $stmt->get_result();
 
 if ($result->num_rows === 0) {
-    sendResponse(false, 'Invalid email or password', null, 401);
+    sendResponse(false, 'Account is not registered', null, 404);
 }
 
 $user = $result->fetch_assoc();
 
 // Verify password
 if (!password_verify($password, $user['password'])) {
-    sendResponse(false, 'Invalid email or password', null, 401);
+    sendResponse(false, 'Incorrect password', null, 401);
 }
 
 // Generate token

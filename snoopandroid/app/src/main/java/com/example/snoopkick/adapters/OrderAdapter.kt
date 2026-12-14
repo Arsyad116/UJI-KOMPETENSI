@@ -10,15 +10,13 @@ import com.example.snoopkick.R
 import com.example.snoopkick.databinding.ItemOrderBinding
 import com.example.snoopkick.models.Order
 import com.example.snoopkick.models.OrderStatus
-import java.text.NumberFormat
-import java.util.Locale
+import com.example.snoopkick.utils.FormatUtils
 
 class OrderAdapter(
     private var orders: List<Order>,
     private val onOrderClick: (Order) -> Unit
 ) : RecyclerView.Adapter<OrderAdapter.OrderViewHolder>() {
     
-    private val formatter = NumberFormat.getCurrencyInstance(Locale.US)
     
     inner class OrderViewHolder(private val binding: ItemOrderBinding) :
         RecyclerView.ViewHolder(binding.root) {
@@ -26,7 +24,7 @@ class OrderAdapter(
         fun bind(order: Order) {
             binding.tvOrderNumber.text = order.orderNumber
             binding.tvOrderDate.text = order.date
-            binding.tvPrice.text = formatter.format(order.totalAmount)
+            binding.tvPrice.text = FormatUtils.formatPrice(order.totalAmount)
             binding.tvProductDetails.text = "${order.items.size} item${if (order.items.size > 1) "s" else ""}"
             
             // Set product name and image from first item

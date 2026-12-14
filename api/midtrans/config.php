@@ -24,6 +24,18 @@ define('MIDTRANS_API_URL', MIDTRANS_IS_PRODUCTION
  * Create Midtrans Snap transaction
  */
 function createMidtransTransaction($orderId, $grossAmount, $customerDetails, $itemDetails) {
+    $itemDetailsTotal = 0;
+    foreach ($itemDetails as $itemDetail) {
+        $itemDetailsTotal += (int) $itemDetail['price'] * (int) $itemDetail['quantity'];
+    }
+
+    if ((int) $grossAmount !== $itemDetailsTotal) {
+        return [
+            'success' => false,
+            'message' => 'Payment amount does not match the sum of item details'
+        ];
+    }
+
     // Check if Midtrans keys are configured
     if (strpos(MIDTRANS_SERVER_KEY, 'YOUR_SERVER_KEY_HERE') !== false) {
         // Development mode - return mock token for testing

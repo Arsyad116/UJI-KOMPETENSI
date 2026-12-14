@@ -79,6 +79,12 @@ class MainActivity : AppCompatActivity() {
             )
         }.commit()
         activeFragment = fragment
+        binding.bottomNavigation.visibility =
+            if (fragment === cartFragment) View.GONE else View.VISIBLE
+    }
+
+    fun navigateToHome() {
+        binding.bottomNavigation.selectedItemId = R.id.nav_home
     }
     
     fun navigateToCart() {

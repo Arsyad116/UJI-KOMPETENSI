@@ -11,14 +11,19 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.lifecycleScope
+import com.bumptech.glide.Glide
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners
 import com.example.snoopkick.data.CartManager
 import com.example.snoopkick.data.OrderManager
 import com.example.snoopkick.databinding.ActivityCheckoutBinding
+import com.example.snoopkick.databinding.ItemCheckoutBinding
 import com.example.snoopkick.repository.CartRepository
 import com.example.snoopkick.repository.OrderRepository
 import com.example.snoopkick.repository.Result
+import com.example.snoopkick.utils.PurchaseUnit
 import com.example.snoopkick.utils.MidtransConfig
 import com.example.snoopkick.utils.NetworkUtils
+import com.example.snoopkick.utils.FormatUtils
 import com.example.snoopkick.utils.SessionManager
 import com.example.snoopkick.viewmodel.PaymentViewModel
 import kotlinx.coroutines.launch
@@ -59,9 +64,49 @@ class CheckoutActivity : AppCompatActivity() {
         setupAnimations()
         setupClickListeners()
         observePaymentViewModel()
-        
-        // Pre-fill shipping info if user is logged in
+        updateCheckoutSummary()
         prefillUserInfo()
+        setupOrderItems()
+    }
+
+    private fun updateCheckoutSummary() {
+        val subtotal = CartManager.getSubtotal()
+        val total = CartManager.getTotal()
+
+        binding.tvCheckoutSubtotal.text = FormatUtils.formatRupiah(subtotal)
+        binding.tvCheckoutShipping.text =
+            FormatUtils.formatRupiah(CartManager.getShippingCost().toDouble())
+        binding.tvCheckoutTotal.text = FormatUtils.formatRupiah(total)
+        binding.tvItemCount.text = "Subtotal (${CartManager.getItemCount()} items)"
+    }
+
+    private fun setupOrderItems() {
+        binding.orderItemsContainer.removeAllViews()
+
+        CartManager.getCartItems().forEach { item ->
+            val itemBinding = ItemCheckoutBinding.inflate(
+                layoutInflater,
+                binding.orderItemsContainer,
+                false
+            )
+            val product = item.product
+
+            Glide.with(this)
+                .load(product.imageUrl)
+                .transform(RoundedCorners(16))
+                .placeholder(R.drawable.bg_card_dark)
+                .into(itemBinding.ivProduct)
+
+            itemBinding.tvProductName.text = product.name
+            itemBinding.tvProductDetails.text = buildString {
+                append("Size ${product.size} · ${product.condition} · Qty ${item.quantity}")
+                if (item.unit != PurchaseUnit.PCS) {
+                    append(" · ${item.unit.label}")
+                }
+            }
+            itemBinding.tvProductPrice.text = FormatUtils.formatRupiah(item.pricing.subtotal)
+            binding.orderItemsContainer.addView(itemBinding.root)
+        }
     }
     
     private fun observePaymentViewModel() {
@@ -151,6 +196,26 @@ class CheckoutActivity : AppCompatActivity() {
                 }
             }
         }
+
+        updateShippingAddressPreview()
+    }
+
+    private fun updateShippingAddressPreview() {
+        val address = binding.etAddress.text.toString().trim()
+        val cityZip = binding.etCityZip.text.toString().trim()
+        val summary = listOf(address, cityZip)
+            .filter { it.isNotEmpty() }
+            .joinToString(", ")
+
+        binding.tvShippingAddress.text = summary.ifEmpty { "Add your shipping address" }
+    }
+
+    private fun showAddressEditor() {
+        binding.addressForm.visibility = View.VISIBLE
+        binding.btnChangeAddress.text = "Done"
+        binding.scrollView.post {
+            binding.scrollView.smoothScrollTo(0, binding.addressForm.bottom)
+        }
     }
     
     private fun setupAnimations() {
@@ -163,10 +228,14 @@ class CheckoutActivity : AppCompatActivity() {
             onBackPressedDispatcher.onBackPressed()
         }
         
-        binding.btnChangePayment.setOnClickListener {
-            val intent = Intent(this, PaymentMethodActivity::class.java)
-            startActivity(intent)
-            overridePendingTransition(R.anim.slide_in_right, R.anim.slide_out_left)
+        binding.btnChangeAddress.setOnClickListener {
+            if (binding.addressForm.visibility == View.VISIBLE) {
+                updateShippingAddressPreview()
+                binding.addressForm.visibility = View.GONE
+                binding.btnChangeAddress.text = "Change"
+            } else {
+                showAddressEditor()
+            }
         }
         
         binding.btnPay.setOnClickListener {
@@ -181,21 +250,27 @@ class CheckoutActivity : AppCompatActivity() {
         val cityZip = binding.etCityZip.text.toString().trim()
         
         if (fullName.isEmpty()) {
+            showAddressEditor()
             binding.etFullName.error = "Full name is required"
+            binding.etFullName.requestFocus()
             return
         } else {
             binding.etFullName.error = null
         }
         
         if (address.isEmpty()) {
+            showAddressEditor()
             binding.etAddress.error = "Address is required"
+            binding.etAddress.requestFocus()
             return
         } else {
             binding.etAddress.error = null
         }
         
         if (cityZip.isEmpty()) {
+            showAddressEditor()
             binding.etCityZip.error = "City & ZIP is required"
+            binding.etCityZip.requestFocus()
             return
         } else {
             binding.etCityZip.error = null
@@ -256,12 +331,19 @@ class CheckoutActivity : AppCompatActivity() {
         lifecycleScope.launch {
             try {
                 val cartItems = CartManager.getCartItems()
-                Log.d(TAG, "Syncing ${cartItems.size} cart items to server...")
+                Log.d(TAG, "Replacing server cart with ${cartItems.size} selected cart items...")
+
+                val clearResult = cartRepository.clearCart(token)
+                if (clearResult is Result.Error) {
+                    throw IllegalStateException("Failed to synchronize cart: ${clearResult.message}")
+                }
                 
                 for (item in cartItems) {
-                    val addResult = cartRepository.addToCart(token, item.product.id, item.quantity)
+                    val addResult = cartRepository.addToCart(token, item.product.id, item.quantity, item.unit)
                     if (addResult is Result.Error) {
-                        Log.e(TAG, "Failed to sync cart item: ${item.product.name}")
+                        throw IllegalStateException(
+                            "Failed to synchronize cart item '${item.product.name}': ${addResult.message}"
+                        )
                     }
                 }
                 
@@ -273,11 +355,15 @@ class CheckoutActivity : AppCompatActivity() {
                     shippingPhone = phone,
                     shippingCity = city,
                     shippingPostalCode = zip,
-                    shippingCost = 15000
+                    shippingCost = CartManager.getShippingCost()
                 )
             } catch (e: Exception) {
                 Log.e(TAG, "Error syncing cart: ${e.message}")
-                Toast.makeText(this@CheckoutActivity, "Failed to process checkout", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this@CheckoutActivity,
+                    "Checkout failed: ${e.message ?: "Please try again"}",
+                    Toast.LENGTH_LONG
+                ).show()
                 binding.btnPay.isEnabled = true
                 binding.btnPay.text = "Pay Now"
             }

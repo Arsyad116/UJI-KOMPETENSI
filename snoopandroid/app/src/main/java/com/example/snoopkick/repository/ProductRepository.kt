@@ -17,18 +17,44 @@ class ProductRepository {
     ): Result<ProductListResponse> {
         return withContext(Dispatchers.IO) {
             try {
-                val response = apiService.getProducts(category, search, page)
-                if (response.isSuccessful) {
-                    response.body()?.let {
-                        if (it.success) {
-                            Result.Success(it)
-                        } else {
-                            Result.Error(it.message)
-                        }
-                    } ?: Result.Error("Empty response")
-                } else {
-                    Result.Error("Failed to get products: ${response.message()}", response.code())
+                val firstResponse = apiService.getProducts(category, search, page)
+                if (!firstResponse.isSuccessful) {
+                    return@withContext Result.Error(
+                        "Failed to get products: ${firstResponse.message()}",
+                        firstResponse.code()
+                    )
                 }
+
+                val firstPage = firstResponse.body()
+                    ?: return@withContext Result.Error("Empty response")
+                if (!firstPage.success) {
+                    return@withContext Result.Error(firstPage.message)
+                }
+
+                val pagination = firstPage.pagination
+                    ?: return@withContext Result.Error("Product response is missing pagination data")
+                val allProducts = firstPage.data.orEmpty().toMutableList()
+                var currentPage = pagination.currentPage
+
+                while (currentPage < pagination.totalPages) {
+                    currentPage++
+                    val nextResponse = apiService.getProducts(category, search, currentPage)
+                    if (!nextResponse.isSuccessful) {
+                        return@withContext Result.Error(
+                            "Failed to get products page $currentPage: ${nextResponse.message()}",
+                            nextResponse.code()
+                        )
+                    }
+
+                    val nextPage = nextResponse.body()
+                        ?: return@withContext Result.Error("Empty response for products page $currentPage")
+                    if (!nextPage.success) {
+                        return@withContext Result.Error(nextPage.message)
+                    }
+                    allProducts += nextPage.data.orEmpty()
+                }
+
+                Result.Success(firstPage.copy(data = allProducts))
             } catch (e: Exception) {
                 Result.Error(e.message ?: "Unknown error occurred")
             }
@@ -132,7 +158,11 @@ class ProductRepository {
             description = this.description,
             isVerified = this.isVerified,
             year = this.year ?: "",
-            hasOriginalBox = this.hasOriginalBox
+            hasOriginalBox = this.hasOriginalBox,
+            supportsWholesale = this.supportsWholesale,
+            bulkDiscountPercent = this.bulkDiscountPercent,
+            categoryId = this.categoryId,
+            categoryName = this.categoryName,
         )
     }
 }

@@ -68,8 +68,8 @@
                 
                 <div class="col-md-4">
                     <div class="mb-3">
-                        <label class="form-label">Price ($) *</label>
-                        <input type="number" name="price" class="form-control @error('price') is-invalid @enderror" value="{{ old('price', $product->price) }}" step="0.01" min="0" required>
+                        <label class="form-label">Harga (Rp) *</label>
+                        <input type="number" name="price" class="form-control @error('price') is-invalid @enderror" value="{{ old('price', $product->price) }}" step="1000" min="1000" required>
                         @error('price')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

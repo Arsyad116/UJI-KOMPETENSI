@@ -16,7 +16,8 @@ $conn = getConnection();
 $stmt = $conn->prepare("
     SELECT c.id, c.product_id, c.quantity, 
            p.name as product_name, p.image_url as product_image, 
-           p.price as product_price, p.size, p.condition
+           p.price as product_price, p.size, p.condition,
+           c.unit, p.bulk_discount_percent
     FROM cart c 
     JOIN products p ON c.product_id = p.id 
     WHERE c.user_id = ?
@@ -30,7 +31,10 @@ $items = [];
 $subtotal = 0;
 
 while ($row = $result->fetch_assoc()) {
-    $itemTotal = (float)$row['product_price'] * (int)$row['quantity'];
+    $totalPieces = (int)$row['quantity'] * ($row['unit'] === 'dozen' ? 12 : 1);
+    $discountPercent = $totalPieces >= 12 ? (float)$row['bulk_discount_percent'] : 0;
+    $itemTotal = (float)$row['product_price'] * $totalPieces;
+    $itemTotal -= $itemTotal * $discountPercent / 100;
     $subtotal += $itemTotal;
     
     $items[] = [
@@ -42,6 +46,11 @@ while ($row = $result->fetch_assoc()) {
         'size' => $row['size'],
         'condition' => $row['condition'],
         'quantity' => (int)$row['quantity']
+        ,
+        'unit' => $row['unit'],
+        'total_pieces' => $totalPieces,
+        'discount_percent' => (int)$discountPercent,
+        'subtotal' => round($itemTotal, 2)
     ];
 }
 

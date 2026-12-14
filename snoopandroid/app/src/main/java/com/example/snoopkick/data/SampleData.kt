@@ -12,7 +12,7 @@ object SampleData {
             id = 1,
             name = "Jordan 1 Retro High OG 'Chicago'",
             brand = "Jordan Brand",
-            price = 420.00,
+            price = 420000.00,
             imageUrl = "https://images.unsplash.com/photo-1556906781-9a412961c28c?w=400",
             size = "US 10.5",
             condition = "9/10 Excellent",
@@ -25,7 +25,7 @@ object SampleData {
             id = 2,
             name = "Balenciaga Triple S 'White'",
             brand = "Balenciaga",
-            price = 920.00,
+            price = 920000.00,
             imageUrl = "https://images.unsplash.com/photo-1549298916-b41d501d3772?w=400",
             size = "US 9",
             condition = "Brand New",
@@ -38,7 +38,7 @@ object SampleData {
             id = 3,
             name = "Nike Air Force 1 Low 'White'",
             brand = "Nike",
-            price = 150.00,
+            price = 150000.00,
             imageUrl = "https://images.unsplash.com/photo-1600269452121-4f2416e55c28?w=400",
             size = "US 11",
             condition = "8/10 Good",
@@ -51,7 +51,7 @@ object SampleData {
             id = 4,
             name = "Yeezy Boost 350 V2 'Zebra'",
             brand = "Adidas",
-            price = 380.00,
+            price = 380000.00,
             imageUrl = "https://images.unsplash.com/photo-1587563871167-1ee9c731aefb?w=400",
             size = "US 10",
             condition = "9/10 Excellent",
@@ -64,7 +64,7 @@ object SampleData {
             id = 5,
             name = "New Balance 550 'White Grey'",
             brand = "New Balance",
-            price = 180.00,
+            price = 180000.00,
             imageUrl = "https://images.unsplash.com/photo-1539185441755-769473a23570?w=400",
             size = "US 9.5",
             condition = "Brand New",
@@ -77,7 +77,7 @@ object SampleData {
             id = 6,
             name = "Nike Dunk Low 'Panda'",
             brand = "Nike",
-            price = 220.00,
+            price = 220000.00,
             imageUrl = "https://images.unsplash.com/photo-1597045566677-8cf032ed6634?w=400",
             size = "US 10",
             condition = "9/10 Excellent",
@@ -121,9 +121,4 @@ object SampleData {
         )
     )
     
-    init {
-        // Add sample items to cart
-        CartManager.addToCart(products[0])
-        CartManager.addToCart(products[1])
-    }
 }

@@ -30,7 +30,7 @@ $conn = getConnection();
 
 // Get cart items
 $stmt = $conn->prepare("
-    SELECT c.product_id, c.quantity, p.name, p.image_url, p.price 
+    SELECT c.product_id, c.quantity, c.unit, p.name, p.image_url, p.price, p.bulk_discount_percent
     FROM cart c 
     JOIN products p ON c.product_id = p.id 
     WHERE c.user_id = ?
@@ -48,7 +48,11 @@ $subtotal = 0;
 
 while ($row = $result->fetch_assoc()) {
     $cartItems[] = $row;
-    $subtotal += (float)$row['price'] * (int)$row['quantity'];
+    $unit = strtolower($row['unit'] ?? 'pcs');
+    $totalPieces = (int)$row['quantity'] * ($unit === 'dozen' ? 12 : 1);
+    $discountPercent = $totalPieces >= 12 ? (float)($row['bulk_discount_percent'] ?? 10) : 0;
+    $itemBeforeDiscount = (float)$row['price'] * $totalPieces;
+    $subtotal += $itemBeforeDiscount - ($itemBeforeDiscount * $discountPercent / 100);
 }
 $stmt->close();
 
@@ -79,14 +83,21 @@ $stmt->close();
 
 // Add order items
 $stmt = $conn->prepare("
-    INSERT INTO order_items (order_id, product_id, product_name, product_image, price, quantity) 
-    VALUES (?, ?, ?, ?, ?, ?)
+    INSERT INTO order_items (order_id, product_id, product_name, product_image, price, quantity, unit)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
 ");
 
 foreach ($cartItems as $item) {
-    $stmt->bind_param("iissdi", 
+    $unit = strtolower($item['unit'] ?? 'pcs');
+    $cartQuantity = max(1, (int)$item['quantity']);
+    $totalPieces = $cartQuantity * ($unit === 'dozen' ? 12 : 1);
+    $discountPercent = $totalPieces >= 12 ? (float)($item['bulk_discount_percent'] ?? 10) : 0;
+    $itemBeforeDiscount = (float)$item['price'] * $totalPieces;
+    $itemTotal = $itemBeforeDiscount - ($itemBeforeDiscount * $discountPercent / 100);
+    $itemUnitPrice = $itemTotal / $cartQuantity;
+    $stmt->bind_param("iissdis",
         $orderId, $item['product_id'], $item['name'], $item['image_url'], 
-        $item['price'], $item['quantity']
+        $itemUnitPrice, $cartQuantity, $unit
     );
     $stmt->execute();
 }

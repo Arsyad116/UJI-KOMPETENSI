@@ -1,12 +1,154 @@
 <?php
 // Database configuration
-define('DB_HOST', 'localhost');
+define('DB_HOST', '127.0.0.1');
+define('DB_PORT', 3306);
 define('DB_USER', 'root');
 define('DB_PASS', '');
 define('DB_NAME', 'snoopkick');
 
 // JWT Secret Key (change this in production!)
 define('JWT_SECRET', 'snoopkick_secret_key_2024');
+
+function loadApiEnv() {
+    $envFile = __DIR__ . '/.env';
+    if (!file_exists($envFile)) {
+        return;
+    }
+
+    foreach (file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) as $line) {
+        $line = trim($line);
+        if ($line === '' || $line[0] === '#') {
+            continue;
+        }
+        [$key, $value] = array_pad(explode('=', $line, 2), 2, '');
+        $key = trim($key);
+        $value = trim($value);
+        if ($key !== '' && getenv($key) === false) {
+            putenv($key . '=' . trim($value, "\"'"));
+        }
+    }
+}
+
+loadApiEnv();
+
+function apiEnv($key, $default = null) {
+    $value = getenv($key);
+    return $value === false || $value === '' ? $default : $value;
+}
+
+function verifyRecaptchaEnterpriseToken($token, $expectedAction) {
+    $projectId = apiEnv('RECAPTCHA_ENTERPRISE_PROJECT_ID');
+    $siteKey = apiEnv('RECAPTCHA_ENTERPRISE_SITE_KEY');
+    $apiKey = apiEnv('RECAPTCHA_ENTERPRISE_API_KEY');
+    $minimumScore = apiEnv('RECAPTCHA_ENTERPRISE_MIN_SCORE', '0.5');
+
+    if (!$projectId || !$siteKey || !$apiKey) {
+        return [
+            'valid' => false,
+            'http_code' => 503,
+            'message' => 'CAPTCHA service is not configured on the server.'
+        ];
+    }
+
+    if (!is_numeric($minimumScore) || (float) $minimumScore < 0 || (float) $minimumScore > 1) {
+        error_log('Invalid RECAPTCHA_ENTERPRISE_MIN_SCORE configuration.');
+        return [
+            'valid' => false,
+            'http_code' => 503,
+            'message' => 'CAPTCHA service is not configured correctly.'
+        ];
+    }
+
+    if (!$token) {
+        return [
+            'valid' => false,
+            'http_code' => 400,
+            'message' => 'CAPTCHA verification is required.'
+        ];
+    }
+
+    if (!function_exists('curl_init')) {
+        return [
+            'valid' => false,
+            'http_code' => 503,
+            'message' => 'CAPTCHA verification is unavailable because PHP cURL is disabled.'
+        ];
+    }
+
+    $url = 'https://recaptchaenterprise.googleapis.com/v1/projects/' .
+        rawurlencode($projectId) . '/assessments?key=' . urlencode($apiKey);
+    $payload = json_encode([
+        'event' => [
+            'token' => $token,
+            'siteKey' => $siteKey,
+            'expectedAction' => $expectedAction,
+            'userAgent' => isset($_SERVER['HTTP_USER_AGENT']) ? $_SERVER['HTTP_USER_AGENT'] : ''
+        ]
+    ]);
+
+    if ($payload === false) {
+        return [
+            'valid' => false,
+            'http_code' => 503,
+            'message' => 'CAPTCHA assessment could not be created.'
+        ];
+    }
+
+    $curl = curl_init($url);
+    curl_setopt_array($curl, [
+        CURLOPT_POST => true,
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_CONNECTTIMEOUT => 5,
+        CURLOPT_TIMEOUT => 12,
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+        CURLOPT_POSTFIELDS => $payload
+    ]);
+    $responseBody = curl_exec($curl);
+    $curlError = curl_error($curl);
+    $httpCode = (int) curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
+    if ($responseBody === false || $httpCode < 200 || $httpCode >= 300) {
+        error_log('reCAPTCHA assessment request failed: HTTP ' . $httpCode . ' ' . $curlError);
+        return [
+            'valid' => false,
+            'http_code' => 503,
+            'message' => 'CAPTCHA verification service is temporarily unavailable.'
+        ];
+    }
+
+    $assessment = json_decode($responseBody, true);
+    if (!is_array($assessment)) {
+        error_log('reCAPTCHA assessment returned an invalid response.');
+        return [
+            'valid' => false,
+            'http_code' => 503,
+            'message' => 'CAPTCHA verification service returned an invalid response.'
+        ];
+    }
+
+    $tokenProperties = isset($assessment['tokenProperties']) ? $assessment['tokenProperties'] : [];
+    $riskAnalysis = isset($assessment['riskAnalysis']) ? $assessment['riskAnalysis'] : [];
+    $score = isset($riskAnalysis['score']) ? $riskAnalysis['score'] : null;
+    $tokenIsValid = isset($tokenProperties['valid']) && $tokenProperties['valid'] === true;
+    $actionMatches = isset($tokenProperties['action']) &&
+        hash_equals($expectedAction, (string) $tokenProperties['action']);
+    $scoreIsAcceptable = is_numeric($score) && (float) $score >= (float) $minimumScore;
+
+    if (!$tokenIsValid || !$actionMatches || !$scoreIsAcceptable) {
+        return [
+            'valid' => false,
+            'http_code' => 400,
+            'message' => 'CAPTCHA verification failed. Please try again.'
+        ];
+    }
+
+    return [
+        'valid' => true,
+        'http_code' => 200,
+        'message' => 'CAPTCHA verified.'
+    ];
+}
+
 
 // Error handling - suppress PHP errors from being output, handle them as JSON
 error_reporting(E_ALL);
@@ -45,7 +187,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'OPTIONS') {
 
 // Database connection (MySQLi)
 function getConnection() {
-    $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME);
+    $conn = new mysqli(DB_HOST, DB_USER, DB_PASS, DB_NAME, DB_PORT);
     
     if ($conn->connect_error) {
         die(json_encode([
@@ -61,7 +203,7 @@ function getConnection() {
 // PDO Database connection
 function getPDOConnection() {
     try {
-        $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4";
+        $dsn = "mysql:host=" . DB_HOST . ";port=" . DB_PORT . ";dbname=" . DB_NAME . ";charset=utf8mb4";
         $pdo = new PDO($dsn, DB_USER, DB_PASS);
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);

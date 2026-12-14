@@ -27,7 +27,7 @@
                         <small class="text-muted">Orders</small>
                     </div>
                     <div class="text-center">
-                        <h5 class="mb-0">${{ number_format($user->orders->sum('total_price'), 2) }}</h5>
+                        <h5 class="mb-0">Rp{{ number_format($user->orders->sum('total_price'), 0, ',', '.') }}</h5>
                         <small class="text-muted">Total Spent</small>
                     </div>
                 </div>
@@ -82,7 +82,7 @@
                             <tr>
                                 <td class="fw-medium">#{{ $order->id }}</td>
                                 <td>{{ $order->items->count() }} item(s)</td>
-                                <td>${{ number_format($order->total_price, 2) }}</td>
+                                <td>Rp{{ number_format($order->total_price, 0, ',', '.') }}</td>
                                 <td>{!! $order->status_badge !!}</td>
                                 <td>{{ $order->created_at->format('M d, Y') }}</td>
                                 <td>

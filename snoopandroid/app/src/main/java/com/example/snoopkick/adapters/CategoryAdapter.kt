@@ -7,19 +7,21 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.snoopkick.R
 import com.example.snoopkick.databinding.ItemCategoryBinding
 
+data class CategoryFilter(val id: Int?, val name: String)
+
 class CategoryAdapter(
-    private val categories: List<String>,
-    private var selectedCategory: String,
-    private val onCategoryClick: (String) -> Unit
+    private val categories: List<CategoryFilter>,
+    private var selectedCategoryId: Int?,
+    private val onCategoryClick: (CategoryFilter) -> Unit
 ) : RecyclerView.Adapter<CategoryAdapter.CategoryViewHolder>() {
     
     inner class CategoryViewHolder(private val binding: ItemCategoryBinding) :
         RecyclerView.ViewHolder(binding.root) {
         
-        fun bind(category: String) {
-            binding.tvCategory.text = category
+        fun bind(category: CategoryFilter) {
+            binding.tvCategory.text = category.name
             
-            val isSelected = category == selectedCategory
+            val isSelected = category.id == selectedCategoryId
             
             if (isSelected) {
                 binding.root.setBackgroundResource(R.drawable.bg_category_selected)
@@ -67,8 +69,8 @@ class CategoryAdapter(
     
     override fun getItemCount(): Int = categories.size
     
-    fun updateSelected(category: String) {
-        selectedCategory = category
+    fun updateSelected(categoryId: Int?) {
+        selectedCategoryId = categoryId
         notifyDataSetChanged()
     }
 }

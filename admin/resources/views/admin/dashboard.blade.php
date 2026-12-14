@@ -51,12 +51,12 @@
     <div class="col-md-6 col-xl-3">
         <div class="stat-card fade-in" style="animation-delay: 0.4s;">
             <div class="d-flex justify-content-between align-items-start">
-                <div>
-                    <div class="stat-value">${{ number_format($stats['total_revenue'], 0) }}</div>
+                <div class="revenue-stat-content">
+                    <div class="stat-value revenue-value">Rp{{ number_format($stats['total_revenue'], 0, ',', '.') }}</div>
                     <div class="stat-label">Total Revenue</div>
                 </div>
                 <div class="stat-icon orange">
-                    <i class="bi bi-currency-dollar"></i>
+                    <i class="bi bi-cash-stack"></i>
                 </div>
             </div>
         </div>
@@ -101,7 +101,7 @@
                                         <span>{{ $order->shipping_name ?? ($order->user->name ?? 'Guest') }}</span>
                                     </div>
                                 </td>
-                                <td class="fw-medium">${{ number_format($order->total, 2) }}</td>
+                                <td class="fw-medium">Rp{{ number_format($order->total, 0, ',', '.') }}</td>
                                 <td>
                                     <span class="badge bg-{{ $order->status_badge }}">
                                         <i class="bi bi-circle-fill me-1" style="font-size: 0.5rem;"></i>

@@ -18,6 +18,7 @@
             android:id="@+id/ivProductImage"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
+            android:background="@color/surface_dark"
             android:scaleType="centerCrop"
             android:contentDescription="Product" />
     </com.google.android.material.card.MaterialCardView>
